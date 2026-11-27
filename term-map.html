@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Pipeline Term Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one screen. Seven pipeline stages as columns left→right, Generic band underneath; terms only. Details open in a drawer on click. */
+:root{
+  --bg:#f4f5f2; --paper:#ffffff; --ink:#1c2321; --muted:#5d6762; --line:#dce1db;
+  --accent:#2f6b3f; --key-bg:#eceeec; --key-bar:#6f7a74; --trap:#c46a12; --trap-bg:#fff4e5;
+  --s-data:#16808a; --s-model:#2c5d8f; --s-train:#7a4fa0; --s-tune:#b0457a; --s-eval:#a0662a; --s-deploy:#2f7d4a; --s-apps:#c0503a; --s-generic:#59615d;
+  --display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141816; --paper:#1c211f; --ink:#e4e9e5; --muted:#9aa6a0; --line:#2f3733;
+  --accent:#7cc48e; --key-bg:#262c29; --key-bar:#8e9a94; --trap:#e39a4c; --trap-bg:#33271a;
+  --s-data:#5cc3cc; --s-model:#7fb2e5; --s-train:#b996dc; --s-tune:#e58ab8; --s-eval:#e0a868; --s-deploy:#7cc48e; --s-apps:#ee9a85; --s-generic:#a9b3ae;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#141816; --paper:#1c211f; --ink:#e4e9e5; --muted:#9aa6a0; --line:#2f3733;
+  --accent:#7cc48e; --key-bg:#262c29; --key-bar:#8e9a94; --trap:#e39a4c; --trap-bg:#33271a;
+  --s-data:#5cc3cc; --s-model:#7fb2e5; --s-train:#b996dc; --s-tune:#e58ab8; --s-eval:#e0a868; --s-deploy:#7cc48e; --s-apps:#ee9a85; --s-generic:#a9b3ae;
+  color-scheme:dark; }
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden}
+body.nofit{overflow:auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header.bar{height:44px;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--paper)}
+header.bar h1{font-family:var(--display);font-size:1.05rem;margin:0;white-space:nowrap}
+header.bar #q{font:inherit;font-size:.85rem;padding:5px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);width:160px}
+header.bar > *{flex-shrink:0}
+header.bar{gap:12px}
+header.bar label{font-size:.8rem;color:var(--muted);display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+header.bar .lg{font-size:.78rem;color:var(--muted);display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.lg i{display:inline-block;width:22px;height:12px;border:1.5px dashed var(--muted);border-radius:3px}
+header.bar .sp{flex:1}
+#wrap{position:relative;overflow:hidden}
+body.nofit #wrap{overflow:visible}
+#canvas{width:1500px;padding:12px;transform-origin:0 0}
+/* grid of stages */
+.row{display:grid;grid-template-columns:1.1fr 2.2fr 2.25fr .95fr .8fr 1.05fr;gap:16px}
+.col{position:relative;background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--sc);border-radius:10px;padding:7px 7px 8px}
+.col:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:3px;font-size:13px;font-weight:700;color:var(--muted)}
+.col-h{display:flex;align-items:center;gap:6px;margin:0 0 6px}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:5px;background:var(--sc);color:var(--paper);font-family:var(--display);font-size:.8rem}
+.col-h h2{font-family:var(--display);font-size:1rem;margin:0;line-height:1.1}
+.boxes{display:grid;gap:6px}
+.col.model .boxes,.col.train .boxes.gen{grid-template-columns:1fr 1fr;align-items:start}
+.subrow{display:grid;grid-template-columns:1fr 18px 1fr;gap:0;align-items:stretch;margin-top:8px}
+.subrow .sarrow{display:grid;place-items:center;font-weight:700;color:var(--muted);font-size:14px}
+.subst{border:2px solid var(--sc);border-radius:8px;padding:5px 6px 6px;background:color-mix(in srgb,var(--sc) 10%,var(--paper))}
+.subst h3{font-family:var(--display);font-size:.88rem;margin:0 0 5px;color:color-mix(in srgb,var(--sc) 85%,var(--ink));text-transform:none;letter-spacing:0}
+.genlab{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 4px;font-weight:700}
+.box{border:1.3px solid color-mix(in srgb,var(--sc) 45%,var(--line));background:color-mix(in srgb,var(--sc) 7%,var(--paper));border-radius:7px;padding:5px 6px 6px}
+.box h3{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px;color:color-mix(in srgb,var(--sc) 80%,var(--ink));font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:3px}
+.chip{font:inherit;font-size:11.5px;line-height:1.2;text-align:left;border:1px solid color-mix(in srgb,var(--sc) 40%,var(--line));background:var(--paper);color:var(--ink);border-radius:5px;padding:2px 6px;cursor:pointer;transition:opacity .15s}
+.chip:hover{border-color:var(--sc)}
+.chip.added{border-style:dashed}
+.chip.sel{background:var(--sc);color:var(--paper);border-color:var(--sc);font-weight:600}
+.chip.rel{outline:2px solid var(--sc);outline-offset:1px;font-weight:600}
+#canvas.dimmed .chip:not(.sel):not(.rel){opacity:.25}
+#canvas .chip.miss{opacity:.15}
+#canvas .chip.hit{box-shadow:0 0 0 2px var(--trap)}
+.grow{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:10px;padding:7px 8px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.grow .boxes{grid-template-columns:.6fr 1fr 1.6fr 1fr}
+/* drawer */
+aside#panel{position:fixed;top:44px;right:0;bottom:0;width:380px;max-width:100%;overflow-y:auto;background:var(--paper);border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.12);padding:18px 18px 50px;transform:translateX(105%);transition:transform .18s;z-index:5}
+aside#panel.open{transform:none}
+.close{position:absolute;top:10px;right:12px;font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:2px 10px;cursor:pointer}
+.details .crumb{font-size:.75rem;color:var(--muted);margin:0 70px 4px 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.details .crumb .dot{width:10px;height:10px;border-radius:3px;background:var(--sc);display:inline-block}
+#panel h2{font-family:var(--display);font-size:1.4rem;margin:2px 0 8px;line-height:1.2}
+.details .def{margin:0 0 10px;font-size:.95rem;line-height:1.5}
+.key{background:var(--key-bg);border-left:4px solid var(--key-bar);border-radius:6px;padding:8px 12px;margin:10px 0;font-weight:700;font-size:.95rem}
+.key::before{content:"KEY  ";font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;color:var(--muted);font-weight:500}
+.tip{background:var(--trap-bg);border-left:4px solid var(--trap);border-radius:6px;padding:8px 12px;margin:10px 0;font-size:.9rem;line-height:1.45}
+.tip b{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;color:var(--trap);display:block}
+#panel h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 5px}
+.aka{font-size:.82rem;color:var(--muted);margin-bottom:6px}
+.where{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.where span{height:8px;border-radius:3px;background:var(--line)}
+.where-l{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:.62rem;color:var(--muted);text-align:center;margin-top:2px}
+.details .chips{gap:5px}
+.details .chip{font-size:.82rem;padding:3px 8px}
+
+#canvas{position:relative}
+#links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:2}
+#links path{fill:none}
+#links .lp{stroke:var(--trap);stroke-width:2.4}
+#links .lo{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:4 3;opacity:.7}
+#links .lab rect{fill:var(--paper);stroke:var(--trap);stroke-width:1}
+#links .lab text{fill:var(--trap);font:600 10.5px var(--body)}
+.chip{position:relative;z-index:3}
+.clr{font:inherit;font-size:.8rem;border:1px solid var(--trap);color:var(--trap);background:var(--paper);border-radius:7px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+.clr[hidden]{display:none}
+#jumpWrap{display:none}
+body.mode-below #jumpWrap{display:inline-flex}
+#peek{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;font:inherit;font-weight:600;font-size:.88rem;border:none;background:var(--accent);color:var(--paper);border-radius:999px;padding:8px 18px;box-shadow:0 6px 18px rgba(0,0,0,.2);cursor:pointer}
+#peek[hidden]{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;font-size:.8rem}
+.seg span{padding:4px 8px;color:var(--muted)}
+.seg button{font:inherit;border:none;background:transparent;color:var(--ink);padding:4px 10px;cursor:pointer;border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--paper);font-weight:600}
+#below{display:none;max-width:860px;margin:0 auto;padding:22px 20px 80px;scroll-margin-top:50px}
+body.mode-below #below{display:block}
+body.mode-below{overflow:auto}
+body.mode-below aside#panel{display:none}
+#below .top{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:4px 12px;cursor:pointer;margin-bottom:10px}
+#below .empty{color:var(--muted)}
+.pairs{display:flex;flex-direction:column;gap:5px}
+.pair{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.85rem}
+.pair em{font-style:normal;color:var(--trap);font-weight:600;font-size:.8rem}
+@media (max-width:700px){ header.bar .lg{display:none} header.bar #q{width:120px} }
+@media (prefers-reduced-motion: reduce){ aside#panel,.chip{transition:none} }
+</style>
+</head>
+<body>
+<header class="bar">
+  <h1>AI Pipeline Term Map</h1>
+  <input id="q" type="search" placeholder="Find a term" aria-label="Find a term">
+  <label><input type="checkbox" id="fitToggle" checked> Fit screen</label>
+  <label><input type="checkbox" id="dimToggle" checked> Fade</label>
+  <label><input type="checkbox" id="lineToggle" checked> Lines</label>
+  <div class="seg" role="group" aria-label="Where details open"><span>Details</span><button type="button" id="mSide" aria-pressed="true">Side</button><button type="button" id="mBelow" aria-pressed="false">Below</button></div>
+  <label id="jumpWrap"><input type="checkbox" id="jumpToggle"> Jump to details</label>
+  <button type="button" id="clearSel" class="clr" hidden>✕ Clear selection</button>
+  <span class="sp"></span>
+  <span class="lg"><i></i> added term</span><span class="lg"><svg width="26" height="8" aria-hidden="true"><line x1="0" y1="4" x2="26" y2="4" style="stroke:var(--trap);stroke-width:2.4"/></svg> exam pair</span>
+  <a class="lg" href="https://claude.ai/artifact/PioKAiqQr8qLFWdrjBUKBA">Study guide</a>
+</header>
+<div id="wrap"><div id="canvas"></div></div>
+<button type="button" id="peek" hidden>Details ↓</button>
+<section id="below" aria-live="polite"><button type="button" class="top" id="toMap">↑ Back to map</button> <button type="button" class="top" id="clearBelow">✕ Clear selection</button><div id="belowBody" class="details"><p class="empty">Click any term on the map.</p></div></section>
+<aside id="panel" aria-live="polite"><button type="button" class="close" id="closeBtn">Close</button><div id="panelBody" class="details"></div></aside>
+<script>
+/* Term map data. To add a term: T(id, name, box, {d, k, tip, r:[ids], aka, added}) */
+var STAGES = [
+  {id:"data",    n:"1", name:"Data preparation"},
+  {id:"model",   n:"2", name:"Model design"},
+  {id:"train",   n:"3", name:"Training"},
+  {id:"eval",    n:"4", name:"Evaluation"},
+  {id:"deploy",  n:"5", name:"Deployment"},
+  {id:"apps",    n:"6", name:"Applications"},
+  {id:"generic", n:"G", name:"Generic"}
+];
+var BOXES = [
+  {id:"d-gen",  s:"data", name:"Datasets"},
+  {id:"d-eda",  s:"data", name:"EDA"},
+  {id:"d-text", s:"data", name:"Text preprocessing"},
+  {id:"d-aug",  s:"data", name:"Data augmentation"},
+  {id:"d-vec",  s:"data", name:"Embeddings"},
+  {id:"m-sup",  s:"model", name:"Supervised"},
+  {id:"m-uns",  s:"model", name:"Unsupervised"},
+  {id:"m-rule", s:"model", name:"Rule-based"},
+  {id:"m-cls",  s:"model", name:"Classic ML"},
+  {id:"m-nn",   s:"model", name:"Neural network basics"},
+  {id:"m-arch", s:"model", name:"Architectures"},
+  {id:"m-tf",   s:"model", name:"Transformer internals"},
+  {id:"t-loop", s:"train", name:"Training loop"},
+  {id:"t-hp",   s:"train", name:"Hyperparameters"},
+  {id:"t-grad", s:"train", name:"Gradient issues"},
+  {id:"t-fit",  s:"train", name:"Regularization"},
+  {id:"t-val",  s:"train", name:"Validation"},
+  {id:"t-pre",  s:"train", grp:"pre", name:"3a Pretraining"},
+  {id:"t-ada",  s:"train", grp:"ft",  name:"3b Fine-tuning"},
+  {id:"e-cls",  s:"eval", name:"Classification metrics"},
+  {id:"e-txt",  s:"eval", name:"Text metrics"},
+  {id:"e-cmp",  s:"eval", name:"Trade-offs"},
+  {id:"p-inf",  s:"deploy", name:"Inference"},
+  {id:"p-opt",  s:"deploy", name:"Optimization"},
+  {id:"p-srv",  s:"deploy", name:"Serving"},
+  {id:"a-nlp",  s:"apps", name:"NLP tasks"},
+  {id:"a-llm",  s:"apps", name:"RAG & LLM apps"},
+  {id:"a-oth",  s:"apps", name:"Other uses"},
+  {id:"g-fld",  s:"generic", name:"Fields"},
+  {id:"g-core", s:"generic", name:"Core"},
+  {id:"g-sim",  s:"generic", name:"Similarity"},
+  {id:"g-nv",   s:"generic", name:"NVIDIA GPU stack"}
+];
+var SHORT = {tsne:"t-SNE", svm:"SVM", cnn:"CNN", rnn:"RNNs", qkv:"Q, K, V", ner:"NER", rag:"RAG", slowconv:"Slow convergence",
+ bootstrap:"Bootstrapping", stratified:"Stratified k-fold", holdout:"Hold-out validation", simver:"Similarity verification",
+ compress:"Compression & feature extraction", semsearch:"Semantic search", avgent:"Avg. entropy approx.", imgtrans:"Image transformations",
+ eda:"Exploratory data analysis", nli:"NLI", nlp:"NLP", dali:"DALI", supervised:"Supervised learning", unsupervised:"Unsupervised learning",
+ dff:"Deep feedforward networks", aiayn:"Attention Is All You Need", clstok:"Class tokens", triton:"Triton", foundation:"Foundation model"};
+var TERMS = [];
+function T(id, name, box, o){ o.id = id; o.name = name; o.box = box; TERMS.push(o); }
+
+/* ===== 1 DATA ===== */
+T("dataset","Dataset","d-gen",{d:"The collection of examples a model learns from (and is tested on). Usually split into training, validation and test sets.",k:"Data quality caps model quality.",r:["class-dist","holdout","augment","imagenet"]});
+T("class-dist","Class distribution","d-gen",{d:"How many examples each label has. Example: 950 'not spam' and 50 'spam'.",k:"Check label counts before choosing metrics.",tip:"Uneven distribution means accuracy can mislead; use recall/F1.",r:["imbalanced","stratified","accuracy","f1"]});
+T("imbalanced","Imbalanced datasets","d-gen",{d:"A dataset where one class is much rarer than others (fraud, disease). A model can score high accuracy by always guessing the common class.",k:"Imbalance makes accuracy lie; use F1.",tip:"Fixes: stratified k-fold, resampling, class weights, F1/recall metrics.",r:["class-dist","stratified","f1","recall","accuracy"]});
+T("imagenet","ImageNet","d-gen",{d:"A famous dataset of over a million labelled images in 1,000 classes. Models pretrained on it are reused for other vision tasks.",k:"ImageNet pretraining powers vision transfer learning.",tip:"Classic transfer learning: start from an ImageNet CNN, fine-tune on your images.",r:["transfer","cnn","cv","finetune"],aka:"ImageNet for computer vision"});
+
+T("eda","Exploratory data analysis","d-eda",{d:"Looking at the data before modelling: counts, missing values, outliers, distributions and correlations, often with charts.",k:"Look at data before you model it.",tip:"Always done before training or fine-tuning.",r:["patternrec","tsne","dimred","class-dist"],aka:"EDA"});
+T("patternrec","Pattern recognition","d-eda",{d:"Finding regularities in data: groups, trends, repeated shapes. EDA and clustering are ways to spot patterns.",k:"Spot structure hidden in the data.",r:["eda","kmeans","tsne"]});
+T("dimred","Reducing dimensionality","d-eda",{d:"Squeezing many features (e.g., 768 embedding numbers) into a few (2 or 3) while keeping the important structure. Used for visualization and speed.",k:"Many features squeezed into few.",tip:"PCA = linear, keeps variance. t-SNE/UMAP = non-linear, for pictures.",r:["tsne","eda","autoenc","embeddings"]});
+T("tsne","t-SNE (T-distributed Stochastic Neighbor Embedding)","d-eda",{d:"A non-linear method that maps high-dimensional points (like embeddings) to 2D/3D so similar points sit close together. Used to visualize clusters.",k:"t-SNE draws high-dimensional clusters in 2D.",tip:"Exam: correct choice for 'reduce dimensions to visualize'. Distances between clusters aren't meaningful.",r:["dimred","eda","embeddings","kmeans"],aka:"T-distributed Stochastic Neighbor Embedding"});
+
+T("regex","Regex","d-text",{d:"Regular expressions: text patterns used to find or clean text (e.g., strip URLs, find emails). Pure rules, no learning.",k:"Regex finds text by fixed patterns.",r:["rulebased","ner","nlp"],aka:"regular expressions"});
+T("tokenization","Tokenization","d-text",{added:true,d:"Splitting text into tokens (words or sub-word pieces) and turning them into ID numbers the model can read.",k:"Text becomes token IDs first.",r:["inputemb","embeddings","nlp"]});
+
+T("augment","Data augmentation","d-aug",{d:"Creating extra training examples by changing existing ones slightly (flip, rotate, zoom an image). The label stays the same.",k:"More varied data, same labels, less overfitting.",tip:"Helps generalization and robustness; it is a data step, not a model change.",r:["imgtrans","flip","rotate","zoom","invariance","overfit","dali"],aka:"augment"});
+T("imgtrans","Image transformation methods","d-aug",{d:"The operations used for augmentation: flipping, rotating, zooming, cropping, colour changes.",k:"Flip, rotate, zoom: image augmentation tools.",r:["augment","flip","rotate","zoom","transforms"]});
+T("flip","Flipping","d-aug",{d:"Mirroring an image left-right (or up-down). A cat flipped is still a cat.",k:"Mirror image, same label.",r:["imgtrans","invariance"]});
+T("rotate","Rotation","d-aug",{d:"Turning an image by some angle so the model learns objects at any tilt.",k:"Tilted object, same label.",r:["imgtrans","invariance"]});
+T("zoom","Zooming","d-aug",{d:"Scaling in or out (often with cropping) so the model handles objects of different sizes.",k:"Bigger or smaller, same label.",r:["imgtrans","invariance"]});
+T("transforms","Transformations","d-aug",{d:"General word for changes applied to data (images or features) during preprocessing or augmentation.",k:"Any change applied to input data.",r:["imgtrans","augment"]});
+T("invariance","Invariance","d-aug",{d:"When a model's answer doesn't change under some transformation, e.g., recognising a dog whether flipped or rotated. Augmentation teaches invariance.",k:"Same answer despite flips or rotations.",r:["augment","flip","rotate","cnn"]});
+T("dali","DALI (Data Loading Library)","d-aug",{d:"NVIDIA library that loads and augments data (decode, resize, flip) on the GPU so the GPU isn't waiting on the CPU during training.",k:"DALI moves data loading onto the GPU.",tip:"Pick DALI when the bottleneck is image/data loading, not the model.",r:["augment","cuda","imgtrans"],aka:"NVIDIA DALI"});
+
+T("wordemb","Word embeddings","d-vec",{d:"One vector per word, where words with similar meaning have similar vectors (Word2Vec, GloVe).",k:"Each word becomes a meaning vector.",r:["embeddings","sentemb","embspace","cosine"]});
+T("sentemb","Sentence embeddings","d-vec",{d:"One vector for a whole sentence or passage, capturing its overall meaning. Used for semantic search and RAG.",k:"Whole sentence becomes one vector.",r:["embeddings","sbert","semsearch","vectordb"],aka:"word embeddings or sentence embeddings"});
+T("embmodel","Embedding models","d-vec",{d:"Models whose job is to turn text (or images) into vectors, e.g., Sentence-BERT, NVIDIA NV-Embed. They don't generate text.",k:"Embedding models output vectors, not text.",tip:"In RAG, use the same embedding model for documents and queries.",r:["sentemb","sbert","rag","vectordb"]});
+T("sememb","Semantic embeddings","d-vec",{d:"Embeddings that capture meaning, so 'car' and 'automobile' land close together even with no shared letters.",k:"Close vectors mean close meanings.",r:["embeddings","embspace","semsearch","zeroshot"]});
+
+/* ===== 2 MODEL DESIGN ===== */
+T("supervised","Supervised learning","m-sup",{d:"Learning from examples that come with the right answer (labels). The model learns input → label.",k:"Labelled examples teach input-to-answer mapping.",r:["classification","regression","unsupervised","svm"],aka:"supervised"});
+T("classification","Classification","m-sup",{d:"Predicting a category: spam / not spam, positive / negative / neutral.",k:"Classification predicts a category.",tip:"Neural networks, SVMs and random forests can all do classification: it's a task, not a model.",r:["supervised","binclass","regression","sentiment","accuracy"]});
+T("binclass","Binary classification","m-sup",{d:"Classification with exactly two classes (yes/no). Often uses a sigmoid output.",k:"Two classes only: yes or no.",r:["classification","sigmoid","svm"]});
+T("regression","Regression","m-sup",{d:"Predicting a number (price, temperature) instead of a category.",k:"Regression predicts a number.",r:["supervised","classification"]});
+
+T("unsupervised","Unsupervised learning","m-uns",{d:"Learning patterns from data without labels: grouping similar items, compressing data.",k:"No labels; find structure yourself.",r:["kmeans","autoenc","supervised","dimred"],aka:"unsupervised"});
+T("kmeans","K-means clustering","m-uns",{d:"Groups data into K clusters by repeatedly assigning points to the nearest centre and moving centres to the average.",k:"K-means groups points around K centres.",tip:"Unsupervised. Uses Euclidean distance. Often run on embeddings during EDA.",r:["unsupervised","euclid","patternrec","tsne"]});
+
+T("rulebased","Rule-based systems","m-rule",{d:"Hand-written if/then rules or patterns (often regex) instead of learning from data. Predictable but brittle.",k:"Humans write the rules; nothing is learned.",r:["regex","ner","classification"]});
+
+T("svm","SVM model (Support Vector Machine)","m-cls",{d:"Finds the boundary (hyperplane) with the widest gap between classes. Kernels let it handle curved boundaries.",k:"SVM: widest-margin line between classes.",tip:"Supervised classic ML. Good on small, high-dimensional data like TF-IDF text.",r:["hyperplane","classification","binclass","supervised"],aka:"Support Vector Machine"});
+T("hyperplane","Hyperplane","m-cls",{d:"A flat boundary that splits a space into two halves: a line in 2D, a plane in 3D, and the same idea in more dimensions.",k:"A flat boundary splitting the space.",r:["svm","binclass"]});
+T("dtree","Decision trees","m-cls",{d:"A model that asks a chain of yes/no questions about features to reach a prediction. Easy to explain, overfits easily.",k:"A flowchart of yes/no questions.",r:["rf","ensemble","classification"]});
+T("rf","Random Forests","m-cls",{d:"Many decision trees trained on random samples of data and features; they vote. More accurate and less overfit than one tree.",k:"Many random trees vote together.",tip:"Random forest = bagging. Gradient boosting (XGBoost) = trees in sequence.",r:["dtree","ensemble","overfit"]});
+T("ensemble","Ensemble learning","m-cls",{d:"Combining several models so their errors cancel out (voting, averaging, boosting).",k:"Many models beat one model.",r:["rf","dtree"]});
+
+T("nn","Neural network","m-nn",{d:"Layers of connected neurons, each doing weighted sum + activation. Learns by adjusting weights with backpropagation.",k:"Layers of neurons that learn weights.",r:["neurons","layers","weights","backprop","dnn"]});
+T("neurons","Neurons","m-nn",{d:"The basic unit: multiplies inputs by weights, adds a bias, applies an activation function.",k:"Weighted sum, then activation.",r:["nn","weights","actfn","activations"]});
+T("layers","Layers","m-nn",{d:"Groups of neurons. Input layer → hidden layers → output layer. Data flows layer to layer.",k:"Neurons stacked into processing stages.",r:["nn","numlayers","dnn"]});
+T("dnn","Deep neural networks","m-nn",{d:"Neural networks with many hidden layers. 'Deep learning' = training these. Harder to train (vanishing gradients) but more powerful.",k:"Deep means many hidden layers.",r:["nn","vanish","residual","layernorm"]});
+T("dff","Deep feedforward networks","m-nn",{d:"The simplest deep network: data flows one way, input → hidden layers → output, no loops. Also called MLPs.",k:"Data flows one way, no loops.",r:["nn","ffsub","rnn"],aka:"deep feedforward networks, MLP"});
+T("actfn","Activation functions","m-nn",{d:"Non-linear functions applied after each neuron's weighted sum. Without them, a deep network would act like one linear layer.",k:"Non-linearity lets networks learn complex patterns.",r:["sigmoid","relu","neurons","vanish"]});
+T("sigmoid","Sigmoid","m-nn",{d:"Squashes any number into 0–1. Used for yes/no probabilities. In deep hidden layers it causes vanishing gradients.",k:"Outputs 0 to 1; gradients can vanish.",r:["actfn","binclass","vanish","relu"]});
+T("relu","ReLU","m-nn",{d:"max(0, x): passes positives, zeros negatives. The default for hidden layers; helps avoid vanishing gradients.",k:"ReLU keeps positives, zeros negatives.",r:["actfn","sigmoid","vanish"]});
+T("batchnorm","Batch normalization","m-nn",{d:"Normalizes each feature using the mean and variance across the current batch. Common in CNNs. Depends on batch size.",k:"Normalize across the batch.",tip:"Transformers use layer norm instead (doesn't depend on batch size).",r:["layernorm","ics","meanvar","cnn"]});
+T("residual","Residual connections","m-nn",{d:"A shortcut that adds a layer's input to its output (x + f(x)). Gives gradients a direct path through deep networks.",k:"Shortcut paths keep gradients flowing.",tip:"Main fix for vanishing gradients in deep nets; used in every transformer block.",r:["vanish","gradflow","dnn","tf"]});
+T("activations","Activations","m-nn",{d:"The output values of neurons after the activation function. Normalization layers rescale these.",k:"What neurons output after activation.",r:["neurons","actfn","layernorm","meanvar"]});
+
+T("cnn","Convolutional neural network (CNN)","m-arch",{d:"Network that slides small filters over images to detect edges, then shapes, then objects. The classic computer-vision model.",k:"CNNs scan images with small filters.",r:["cv","imagenet","augment","batchnorm"],aka:"CNN"});
+T("rnn","RNNs (recurrent neural networks)","m-arch",{d:"Read sequences one step at a time, carrying a memory forward. Slow to train and forget long-range context.",k:"RNNs read one token at a time.",tip:"Transformers replaced RNNs: parallel, better long-range context.",r:["seqproc","vanish","tf"],aka:"RNN"});
+T("seqproc","Sequential processing","m-arch",{d:"Handling tokens one after another, like RNNs do. It can't be parallelized, so training is slow.",k:"One-by-one processing can't parallelize.",r:["rnn","tf","selfattn"]});
+T("tf","Transformer","m-arch",{d:"Architecture built on self-attention: every token looks at every other token at once. Basis of BERT, GPT and all modern LLMs.",k:"Attention-only architecture behind every LLM.",r:["aiayn","selfattn","mha","posenc","layernorm","bert"]});
+T("encoder","Encoder model","m-arch",{d:"A transformer that reads the whole input in both directions and outputs understanding vectors (BERT, RoBERTa). Best for classification, NER, embeddings.",k:"Encoders understand; decoders generate.",tip:"Pick an encoder for emotion/sentiment classification or embeddings.",r:["bert","roberta","emotion","ner","sbert"]});
+T("autoenc","Auto-encoder model","m-arch",{d:"Compresses input into a small code (encoder) then rebuilds it (decoder). Learns without labels.",k:"Compress then rebuild; learns key features.",tip:"Match: auto-encoder → data compression and feature extraction.",r:["compress","unsupervised","dimred"]});
+T("siamese","Siamese model","m-arch",{d:"Two identical networks with shared weights process two inputs; their outputs are compared to decide how similar they are.",k:"Twin networks compare two inputs.",tip:"Match: Siamese → similarity measurement and verification (face ID, duplicate questions). Sentence-BERT is Siamese.",r:["simver","sbert","cosine"]});
+T("bert","BERT","m-arch",{d:"Google's encoder transformer, pretrained by hiding (masking) words and predicting them. Reads text in both directions; great for understanding tasks.",k:"BERT reads both directions to understand text.",r:["encoder","sbert","roberta","clstok","semsearch"],aka:"BERT or Sentence-BERT"});
+T("sbert","Sentence-BERT","m-arch",{d:"A BERT variant trained with a Siamese network so whole sentences get comparable embeddings; compare with cosine similarity.",k:"SBERT turns sentences into comparable vectors.",r:["bert","siamese","sentemb","cosine","semsearch"]});
+T("roberta","RoBERTa","m-arch",{d:"A better-trained BERT (more data, longer training, no next-sentence task). Still an encoder.",k:"RoBERTa is BERT trained better.",r:["bert","encoder","emotion"]});
+T("embclf","Embedding classifier","m-arch",{d:"A simple classifier (e.g., logistic regression) trained on top of embeddings from a frozen model. Cheap and effective.",k:"Small classifier on top of embeddings.",r:["embeddings","classification","transfer","binclass"]});
+
+T("aiayn","Attention Is All You Need","m-tf",{d:"The 2017 Google paper that introduced the Transformer, replacing RNNs with attention.",k:"2017 paper that introduced the Transformer.",r:["tf","selfattn","mha","posenc"]});
+T("attn","Attention","m-tf",{d:"A way for the model to weigh which other tokens matter most when processing a token. 'it' attends strongly to 'cat'.",k:"Attention decides which tokens matter.",r:["selfattn","mha","qkv"]});
+T("selfattn","Self-attention","m-tf",{d:"Attention where the tokens of one sentence attend to each other. Everything is computed in parallel.",k:"Tokens of one sequence attend to each other.",tip:"Solves RNNs' sequential processing and long-range memory problems.",r:["attn","mha","qkv","seqproc","rnn"]});
+T("mha","Multi-head attention","m-tf",{d:"Several attention 'heads' run side by side, each learning a different relationship (grammar, meaning), then combined.",k:"Many heads learn different relationships.",r:["selfattn","qkv","wmat"]});
+T("qkv","Q (query), K (key), V (value)","m-tf",{d:"Each token makes three vectors with learned weight matrices. Query asks, Key is matched against queries, Value is the content passed on.",k:"Query asks, Key matches, Value delivers.",tip:"Formula: softmax(Q·Kᵀ / √d) · V.",r:["wmat","selfattn","mha"],aka:"query key value"});
+T("wmat","Weight matrices","m-tf",{d:"The learned grids of numbers that transform vectors; in attention, W_Q, W_K, W_V create Q, K, V from each token.",k:"Learned matrices create Q, K, V.",r:["qkv","weights","params"]});
+T("posenc","Positional encodings","m-tf",{d:"Numbers added to token embeddings to tell the model each token's position. Attention alone can't see word order.",k:"Positional encoding gives attention word order.",tip:"Exam favourite: 'why positional encoding?' → attention is order-blind.",r:["inputemb","tf","selfattn"]});
+T("inputemb","Input embeddings","m-tf",{d:"The first layer of a transformer: turns each token ID into a vector; positional encodings are added to it.",k:"Token IDs become vectors at the entrance.",r:["posenc","tokenization","embeddings"]});
+T("layernorm","Layer normalization","m-tf",{d:"Normalizes each token's activations to mean 0 and variance 1 (then rescales). Stabilises and speeds up training of deep transformers.",k:"Stabilises training by normalising each token.",tip:"Purpose = stable, faster training, reducing internal covariate shift. Independent of batch size.",r:["ics","meanvar","batchnorm","convergence","activations"]});
+T("ffsub","Feed-forward sub-layers","m-tf",{d:"The small 2-layer network inside each transformer block, applied to every token separately after attention.",k:"Per-token mini network after attention.",r:["tf","dff","layernorm"]});
+T("clstok","Class tokens","m-tf",{d:"A special token ([CLS]) added at the start of the input; its final vector summarises the whole input and feeds a classifier (BERT, ViT).",k:"[CLS] vector summarises input for classification.",r:["bert","classification","encoder"],aka:"CLS token"});
+T("sparseattn","Sparse attention","m-tf",{d:"Each token attends only to some tokens (nearby or selected) instead of all, cutting cost for long inputs.",k:"Attend to some tokens, not all.",r:["effattn","selfattn"]});
+T("effattn","Efficient attention","m-tf",{d:"Family of tricks (sparse attention, FlashAttention, linear attention) that reduce attention's quadratic cost for long sequences.",k:"Cheaper attention for long sequences.",r:["sparseattn","selfattn"]});
+
+/* ===== 3 TRAINING ===== */
+T("randinit","Random initialization","t-loop",{d:"Starting weights as small random numbers so neurons learn different things. All-zero weights would make every neuron identical.",k:"Random start so neurons differ.",r:["weights","backprop"]});
+T("backprop","Backpropagation","t-loop",{d:"After a prediction, the error is sent backwards through the layers (chain rule) to compute each weight's gradient.",k:"Error flows backward to compute gradients.",r:["grads","gradflow","lr","vanish"]});
+T("grads","Gradients","t-loop",{d:"How much the loss would change if a weight changed. Weights are nudged opposite to the gradient.",k:"Gradient shows which way to adjust weights.",r:["backprop","lr","vanish","explode"]});
+T("gradflow","Gradient flow","t-loop",{d:"How well gradients travel back through many layers. Good flow = early layers still learn.",k:"Healthy gradients reach the early layers.",r:["residual","vanish","layernorm"]});
+T("convergence","Convergence","t-loop",{d:"When training loss stops improving and settles at a good value.",k:"Loss settles; training has done its job.",r:["slowconv","lr","layernorm"]});
+T("langmodel","Language modeling","t-pre",{d:"The training task of predicting the next (or a masked) word. It is how LLMs are pretrained on huge text.",k:"Predict the next word, at scale.",r:["tf","nlp","perplexity","bert"]});
+
+T("hptune","Hyperparameter tuning","t-hp",{d:"Searching for the best settings that you choose before training (learning rate, batch size, layers, regularization).",k:"Tune the settings you choose, not weights.",r:["gridsearch","lr","batchsize","regstrength","numlayers"]});
+T("gridsearch","Grid search","t-hp",{d:"Try every combination from a list of hyperparameter values and keep the best on validation data. Thorough but slow.",k:"Try every combination; keep the best.",tip:"Random search often finds good settings faster.",r:["hptune","cv"]});
+T("lr","Learning rate","t-hp",{d:"Step size for weight updates. Too high → unstable/diverges. Too low → painfully slow.",k:"Step size: too big diverges, too small crawls.",r:["hptune","convergence","slowconv","explode"]});
+T("batchsize","Batch size","t-hp",{d:"How many examples are processed before one weight update.",k:"Examples per weight update.",r:["hptune","batchnorm","lr"]});
+T("regstrength","Regularization strength","t-hp",{d:"How hard regularization pushes (e.g., weight-decay value, dropout rate). Too strong → underfit; too weak → overfit.",k:"Dial between overfitting and underfitting.",r:["reg","dropout","hptune"]});
+T("numlayers","Number of layers","t-hp",{d:"How deep the network is. More layers = more capacity but slower and harder to train.",k:"More layers: more power, more cost.",r:["layers","modelsize","hptune"]});
+
+T("vanish","Vanishing gradient","t-grad",{d:"Gradients shrink as they travel back through many layers, so early layers barely learn. Training stalls.",k:"Tiny gradients: early layers stop learning.",tip:"Fixes: ReLU, residual connections, normalization, good initialization.",r:["explode","relu","residual","sigmoid","slowconv","rnn"],aka:"vanishing gradients, vanishing or exploding gradients"});
+T("explode","Exploding gradient","t-grad",{d:"Gradients grow huge, weights jump wildly, loss becomes NaN.",k:"Huge gradients: training blows up.",tip:"Fixes: gradient clipping, lower learning rate, normalization.",r:["vanish","lr","grads"],aka:"exploding gradients"});
+T("slowconv","Slow convergence or stagnation","t-grad",{d:"Loss improves very slowly or stops early. Causes: vanishing gradients, too-low learning rate, poor normalization.",k:"Stuck loss often means vanishing gradients.",r:["vanish","lr","convergence","layernorm"]});
+T("ics","Internal covariate shift","t-grad",{d:"The input distribution of each layer keeps changing as earlier layers update, making training slower. Normalization layers reduce it.",k:"Shifting layer inputs slow training.",r:["layernorm","batchnorm","meanvar"]});
+T("meanvar","Mean and variance","t-grad",{d:"Average and spread of values. Normalization rescales activations to mean 0, variance 1.",k:"Normalization resets mean 0, variance 1.",r:["layernorm","batchnorm","ics"]});
+
+T("overfit","Overfitting","t-fit",{d:"Model memorises training data, does well on it but badly on new data.",k:"Memorises training data; fails on new data.",tip:"Sign: training loss falls, validation loss rises.",r:["generalization","dropout","reg","earlystop","valloss","augment"]});
+T("generalization","Generalization","t-fit",{d:"How well a model performs on new, unseen data. The real goal of training.",k:"Doing well on data never seen.",r:["overfit","cv","augment"]});
+T("reg","Regularization","t-fit",{d:"Techniques that discourage over-complex models to reduce overfitting: L1/L2 weight penalties, dropout, early stopping.",k:"Penalise complexity to prevent overfitting.",r:["dropout","regstrength","overfit","earlystop"]});
+T("dropout","Dropout","t-fit",{d:"During training, randomly switch off some neurons each step so the network can't rely on any single one. Off at inference.",k:"Randomly drop neurons to stop memorising.",r:["reg","overfit","neurons"]});
+T("earlystop","Early stopping","t-fit",{d:"Stop training when validation loss stops improving, before the model starts overfitting.",k:"Stop when validation loss stops improving.",r:["valloss","overfit","reg"]});
+T("valloss","Validation loss","t-fit",{d:"Loss measured on held-out validation data. Rising validation loss while training loss falls = overfitting.",k:"Loss on unseen data; watch it rise.",r:["earlystop","overfit","holdout"]});
+
+T("holdout","Single hold-out validation","t-val",{d:"Split the data once (e.g., 80% train, 20% validation). Simple and fast, but the score depends on that one split.",k:"One split: fast but noisy estimate.",r:["cv","stratified","bootstrap","dataset"]});
+T("cv","Cross-validation","t-val",{d:"Split data into k parts; train on k−1, validate on the remaining one, rotate, average. More reliable than one split.",k:"Rotate validation folds; average the scores.",r:["stratified","holdout","bootstrap","gridsearch","generalization"],aka:"k-fold cross-validation"});
+T("stratified","Stratified k-fold cross-validation","t-val",{d:"Cross-validation where every fold keeps the same class proportions as the full dataset.",k:"Every fold keeps the class ratios.",tip:"Answer for 'imbalanced dataset + reliable validation'.",r:["cv","imbalanced","class-dist"]});
+T("bootstrap","Bootstrapping with random sampling","t-val",{d:"Repeatedly draw random samples with replacement to train/evaluate many times and estimate how stable a score is.",k:"Resample with replacement to estimate stability.",tip:"Doesn't keep class proportions; not the answer for imbalance.",r:["cv","holdout"]});
+
+T("transfer","Transfer learning","t-ada",{d:"Start from a model already trained on a big dataset (ImageNet, web text) and adapt it to your task. Needs far less data and compute.",k:"Reuse learned knowledge; need less data.",r:["finetune","imagenet","zeroshot","embclf"]});
+T("finetune","Fine-tune","t-ada",{d:"Continue training a pretrained model on your own (smaller) labelled data so it specialises.",k:"Keep training a pretrained model on your data.",tip:"Fine-tuning changes weights; RAG doesn't.",r:["transfer","rag","nemo","overfit"],aka:"fine-tuning"});
+T("zeroshot","Zero-shot learning","t-ada",{d:"Doing a task with no task-specific training examples, e.g., an LLM classifying sentiment from instructions only, or matching labels via embeddings.",k:"Do new tasks with zero examples.",r:["transfer","sememb","nli"]});
+
+
+/* ===== 3a / 3b: pretraining and fine-tuning ===== */
+T("pretrain","Pretraining","t-pre",{added:true,d:"The first and biggest training stage: the model learns general knowledge from huge unlabelled data (trillions of words) by self-supervised learning. Produces a base / foundation model.",k:"Pretraining is the first, biggest training stage.",tip:"Pretraining and fine-tuning are both training. Pretraining comes first; fine-tuning specialises.",r:["langmodel","foundation","finetune","transfer"]});
+T("foundation","Foundation model","t-pre",{added:true,d:"The general-purpose model that pretraining produces (GPT, Llama, BERT). It is later adapted with fine-tuning, RLHF, prompting or RAG.",k:"Pretrained base, adapted to many tasks.",r:["pretrain","finetune","transfer"],aka:"base model"});
+T("rlhf","RLHF","t-ada",{added:true,d:"Reinforcement Learning from Human Feedback. After fine-tuning, humans rank the model's answers; a reward model learns those preferences; the LLM is then trained with reinforcement learning to give answers people prefer.",k:"RLHF = Reinforcement Learning from Human Feedback.",tip:"Order: pretraining → supervised fine-tuning → RLHF. DPO is a simpler alternative with no reward model.",r:["finetune","pretrain"],aka:"Reinforcement Learning from Human Feedback"});
+
+/* ===== 4 EVALUATION ===== */
+T("accuracy","Accuracy","e-cls",{d:"Share of all predictions that are correct. Misleading on imbalanced data.",k:"Percent correct; misleading when classes are uneven.",r:["f1","recall","imbalanced","modelsize"]});
+T("precision","Precision","e-cls",{added:true,d:"Of the items predicted positive, how many really were. High when false alarms are rare.",k:"Of my 'yes' calls, how many right?",r:["recall","f1"]});
+T("recall","Recall","e-cls",{d:"Of the real positives, how many the model found. Prioritise when missing a case is costly (disease, fraud).",k:"Of real positives, how many caught?",tip:"Also the idea behind ROUGE (recall-oriented).",r:["precision","f1","rouge","imbalanced"]});
+T("f1","F1 score","e-cls",{d:"Harmonic mean of precision and recall; one number that balances both. Good for imbalanced classes.",k:"Balances precision and recall in one score.",r:["precision","recall","accuracy","imbalanced","taskmetric"]});
+
+T("bleu","BLEU","e-txt",{d:"Counts how many n-grams in the model's output also appear in reference translations (precision-based).",k:"BLEU scores translation by n-gram overlap.",tip:"BLEU → machine translation. ROUGE → summarization.",r:["mt","ngram","rouge","semacc"]});
+T("rouge","ROUGE","e-txt",{d:"Measures how many n-grams (or skip-bigrams, or longest common subsequence) from reference summaries appear in the output (recall-based).",k:"ROUGE scores summaries by recall overlap.",r:["summ","ngram","skipbigram","bleu","recall"]});
+T("ngram","n-gram","e-txt",{d:"A sequence of n words in a row. 'the cat sat' has bigrams 'the cat' and 'cat sat'.",k:"n words in a row.",r:["bleu","rouge","skipbigram"]});
+T("skipbigram","Skip-bigrams","e-txt",{d:"Pairs of words in sentence order with gaps allowed ('the … sat'). Used by ROUGE-S.",k:"Ordered word pairs, gaps allowed.",r:["rouge","ngram"]});
+T("semacc","Semantic accuracy","e-txt",{d:"Whether the output means the right thing, even with different words. BLEU/ROUGE miss this; embedding-based metrics or human review catch it.",k:"Right meaning, not just same words.",r:["bleu","rouge","cosine","sememb"]});
+T("taskmetric","Task-specific metrics","e-txt",{d:"Pick the metric that fits the task: accuracy/F1 for classification, BLEU for translation, ROUGE for summarization.",k:"Match the metric to the task.",r:["f1","bleu","rouge","accuracy"],aka:"accuracy, F1 score, or task-specific metrics (e.g., BLEU for translation)"});
+T("perplexity","Perplexity","e-txt",{added:true,d:"How surprised a language model is by real text = exponential of its average cross-entropy (entropy) per token. Lower is better.",k:"Lower perplexity = better language model.",r:["avgent","langmodel"]});
+T("avgent","Average entropy approximation","e-txt",{d:"Estimating a language model's average uncertainty (cross-entropy) per token on test text. Perplexity is the exponential of this number.",k:"Average uncertainty per token; perplexity's root.",tip:"Shows up as a distractor or a description of perplexity; know the link.",r:["perplexity","langmodel"]});
+
+T("modelsize","Model size","e-cmp",{d:"How many parameters (and bytes) a model has. Bigger often means more accurate but slower and costlier.",k:"More parameters: more power, more cost.",r:["params","numlayers","accuracy","trainduration","tensorrt"]});
+T("trainduration","Training duration","e-cmp",{d:"How long training takes. Traded off against accuracy and model size when comparing models.",k:"Time cost of training.",r:["modelsize","accuracy"]});
+
+/* ===== 5 OPTIMIZE & DEPLOY ===== */
+T("inference","Inference","p-inf",{d:"Using a trained model to make predictions on new input. No learning happens; weights are fixed.",k:"Using the trained model; no learning.",r:["greedy","tensorrt","triton"]});
+T("greedy","Greedy decoding","p-inf",{d:"When generating text, always pick the single most likely next token. Fast and deterministic, can be repetitive.",k:"Always pick the top next token.",r:["inference","langmodel"]});
+T("onnx","ONNX","p-opt",{added:true,d:"Open Neural Network Exchange: a file format for saving a model so it can move between frameworks and runtimes (PyTorch → ONNX → TensorRT).",k:"ONNX is a format, not an optimizer.",tip:"TensorRT optimizes and runs; ONNX just carries the model between tools.",r:["tensorrt","triton"],aka:"Open Neural Network Exchange"});
+T("tensorrt","TensorRT","p-opt",{d:"NVIDIA's inference optimizer/runtime: fuses layers, lowers precision (FP16/INT8), tunes kernels to make a trained model run fast on NVIDIA GPUs.",k:"TensorRT makes trained models run fast.",tip:"Optimizes for inference only, not training. Often fed an ONNX file; served by Triton.",r:["onnx","triton","inference","cuda","modelsize"]});
+T("triton","NVIDIA Triton","p-srv",{d:"Inference server software that hosts models (TensorRT, PyTorch, ONNX, TensorFlow…) behind HTTP/gRPC, with dynamic batching and multiple models per GPU.",k:"Triton serves models to users at scale.",tip:"TensorRT = make it fast. Triton = serve it.",r:["tensorrt","onnx","inference"],aka:"Triton Inference Server"});
+
+/* ===== 6 APPS ===== */
+T("sentiment","Sentiment analysis","a-nlp",{d:"Classifying text as positive, negative or neutral.",k:"Is this text positive or negative?",r:["classification","emotion","encoder"]});
+T("emotion","Emotion classification","a-nlp",{d:"Classifying text into emotions (joy, anger, fear…). Finer-grained sentiment; often done with an encoder like BERT/RoBERTa.",k:"Which emotion does this text show?",r:["sentiment","encoder","roberta","classification"]});
+T("ner","Named Entity Recognition (NER)","a-nlp",{d:"Finding and labelling names in text: people, organisations, places, dates.",k:"Find names, places, dates in text.",r:["encoder","regex","rulebased","nlp"],aka:"NER"});
+T("mt","Machine translation","a-nlp",{d:"Translating text between languages. Evaluated with BLEU.",k:"Translation; scored with BLEU.",r:["bleu","tf"]});
+T("summ","Text summarization","a-nlp",{d:"Producing a shorter version of a text. Evaluated with ROUGE.",k:"Summaries; scored with ROUGE.",r:["rouge","tf"]});
+T("nli","Natural language inference","a-nlp",{d:"Deciding if one sentence implies, contradicts or is neutral to another. Also used for zero-shot classification.",k:"Does sentence A imply sentence B?",r:["zeroshot","encoder","bert"],aka:"NLI"});
+T("semsearch","Semantic search / text similarity","a-nlp",{d:"Finding text by meaning rather than exact words: embed the query and documents, then rank by cosine similarity.",k:"Search by meaning using embeddings.",r:["sentemb","cosine","vectordb","sbert","rag"],aka:"semantic search or text similarity"});
+
+T("rag","RAG (Retrieval-Augmented Generation)","a-llm",{d:"Before answering, retrieve relevant documents from a vector database and put them in the LLM's prompt so answers are grounded and current.",k:"Retrieve documents, then generate the answer.",tip:"RAG doesn't change weights; fine-tuning does.",r:["vectordb","embmodel","semsearch","langchain","finetune"],aka:"RAG"});
+T("vectordb","Vector database","a-llm",{d:"Stores embeddings and quickly finds the nearest ones to a query vector (Milvus, FAISS, pgvector).",k:"Stores vectors; finds nearest neighbours fast.",r:["rag","embeddings","cosine","semsearch"]});
+T("langchain","LangChain","a-llm",{d:"Python framework for wiring LLM apps together: prompts, retrievers, memory, tools and agents in chains.",k:"Glue code for building LLM apps.",r:["rag","vectordb"]});
+
+T("simver","Similarity measurement and verification","a-oth",{d:"Deciding if two inputs match (same face, duplicate question, same signature). Classic job of Siamese networks.",k:"Siamese networks check if two things match.",r:["siamese","cosine","sbert"]});
+T("compress","Data compression and feature extraction","a-oth",{d:"Shrinking data into a compact code that keeps the important features. Classic job of auto-encoders.",k:"Auto-encoders compress and extract features.",r:["autoenc","dimred"]});
+
+/* ===== G GENERIC ===== */
+T("nlp","NLP (natural language processing)","g-fld",{d:"The field of AI that works with human language: understanding, classifying and generating text.",k:"AI for human language.",r:["tf","ner","sentiment","tokenization"],aka:"NLP"});
+T("cv","Computer vision","g-fld",{d:"The field of AI that works with images and video: classification, detection, segmentation.",k:"AI for images and video.",r:["cnn","imagenet","augment","dali"]});
+
+T("params","Parameters","g-core",{d:"All the numbers a model learns (weights and biases). 'A 7B model' has 7 billion parameters. Set by training; hyperparameters are set by you.",k:"Learned numbers; hyperparameters are chosen.",r:["weights","modelsize","hptune"]});
+T("weights","Weights","g-core",{d:"The learned numbers on connections between neurons that scale each input. Training adjusts them; inference uses them.",k:"Weights are what training changes.",r:["params","randinit","backprop","wmat"]});
+T("embeddings","Embeddings","g-core",{d:"Lists of numbers (vectors) that represent meaning. Used in data prep, inside every transformer, in RAG search and in evaluation.",k:"Meaning stored as a list of numbers.",r:["wordemb","sentemb","embspace","cosine","vectordb","inputemb"]});
+T("embspace","Embedding space","g-sim",{d:"The multi-dimensional 'map' where embeddings live. Distance in this space = difference in meaning.",k:"Close in space means close in meaning.",r:["embeddings","cosine","euclid","tsne"]});
+T("cosine","Cosine similarity","g-sim",{d:"Similarity by the angle between two vectors (−1 to 1), ignoring length. The default for comparing text embeddings.",k:"Angle between vectors; ignores length.",tip:"Default choice for embeddings / semantic search.",r:["embeddings","semsearch","euclid","vectordb"]});
+T("euclid","Euclidean distance","g-sim",{d:"Straight-line distance between two points. Smaller = more similar. Sensitive to vector length; used by k-means.",k:"Straight-line distance between points.",r:["cosine","kmeans","embspace"]});
+T("hamming","Hamming distance","g-sim",{d:"Number of positions where two equal-length strings or bit-vectors differ. '1011' vs '1001' → 1.",k:"Count positions that differ.",tip:"For binary codes/strings, not dense embeddings.",r:["jaccard","cosine"]});
+T("jaccard","Jaccard similarity","g-sim",{d:"Overlap of two sets: size of intersection ÷ size of union. Good for comparing sets of words or tags.",k:"Shared items over total items.",tip:"For sets/keywords, not dense embeddings.",r:["hamming","cosine","ngram"]});
+
+T("cuda","CUDA","g-nv",{d:"NVIDIA's platform for running general computations on GPUs. Every framework uses it underneath for training and inference.",k:"CUDA lets software use NVIDIA GPUs.",r:["cudnn","tensorrt","dali","triton"]});
+T("cudnn","cuDNN","g-nv",{d:"NVIDIA's library of fast deep-learning building blocks (convolutions, attention, normalization) built on CUDA. PyTorch/TensorFlow call it automatically.",k:"Fast neural-network building blocks on CUDA.",r:["cuda","cnn","tensorrt"]});
+T("nemo","NeMo framework","g-nv",{d:"NVIDIA's framework to build, pretrain, fine-tune, align and deploy LLMs and speech models. Spans training, customization and deployment; its documentation is a key exam resource.",k:"NVIDIA's toolkit to build and customize LLMs.",tip:"NeMo builds/customizes; TensorRT(-LLM) optimizes; Triton serves.",r:["finetune","tensorrt","triton","langmodel"],aka:"NeMo, NeMo framework documentation"});
+
+/* Exam pairs: [term A, term B, how they relate]. Drawn as thick labelled lines. */
+var PAIRS = [
+ ["summ","rouge","scored by"],["mt","bleu","scored by"],["recall","rouge","basis of"],
+ ["siamese","simver","used for"],["autoenc","compress","used for"],["sbert","semsearch","used for"],
+ ["semsearch","cosine","ranks by"],["rag","vectordb","retrieves from"],["embmodel","vectordb","fills"],
+ ["stratified","imbalanced","fixes"],["f1","imbalanced","metric for"],["accuracy","imbalanced","misleads on"],
+ ["tsne","dimred","method for"],["kmeans","unsupervised","is"],["svm","hyperplane","finds"],["rf","ensemble","is"],
+ ["dropout","overfit","prevents"],["earlystop","valloss","watches"],["augment","overfit","reduces"],["augment","invariance","teaches"],
+ ["dali","augment","runs on GPU"],["layernorm","ics","reduces"],["residual","vanish","fixes"],["relu","vanish","avoids"],
+ ["sigmoid","vanish","causes"],["sigmoid","binclass","output for"],["posenc","selfattn","adds order"],["qkv","selfattn","computes"],
+ ["mha","selfattn","many heads of"],["aiayn","tf","introduced"],["tf","rnn","replaced"],["rnn","seqproc","uses"],
+ ["transfer","imagenet","pretrained on"],["finetune","transfer","form of"],["tensorrt","onnx","imports"],["triton","tensorrt","serves"],
+ ["greedy","inference","decoding at"],["perplexity","avgent","exp of"],["perplexity","langmodel","measures"],
+ ["emotion","encoder","solved by"],["gridsearch","hptune","method of"],["clstok","classification","feeds"],
+ ["batchnorm","layernorm","vs"],["pretrain","langmodel","objective is"],["pretrain","finetune","then"],["finetune","rlhf","then"],["cudnn","cuda","built on"],["nli","zeroshot","enables"],["bert","encoder","is an"]
+];
+
+</script>
+<script>
+(function(){
+"use strict";
+var byId = {}, boxById = {}, stageById = {};
+TERMS.forEach(function(t){ byId[t.id] = t; });
+BOXES.forEach(function(b){ boxById[b.id] = b; });
+STAGES.forEach(function(s){ stageById[s.id] = s; });
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function sc(stage){ return "var(--s-" + stage + ")"; }
+function stageOf(t){ return boxById[t.box].s; }
+var PAIRMAP = {};
+PAIRS.forEach(function(p){ if (!byId[p[0]] || !byId[p[1]]) { console.warn("bad pair", p); return; } (byId[p[0]].r = byId[p[0]].r || []).push(p[1]); PAIRMAP[p[0]+"|"+p[1]] = p[2]; PAIRMAP[p[1]+"|"+p[0]] = p[2]; });
+function pairLabel(a, b){ return PAIRMAP[a+"|"+b]; }
+function pairText(a, b){ if (PAIRMAP[a+"|"+b] === undefined) return ""; var fwd = PAIRS.some(function(p){ return p[0]===a && p[1]===b; }); return fwd ? [a, PAIRMAP[a+"|"+b], b] : [b, PAIRMAP[a+"|"+b], a]; }
+TERMS.forEach(function(t){ t.r = (t.r||[]).filter(function(x, i, arr){ return arr.indexOf(x) === i; }); });
+TERMS.forEach(function(t){ (t.r||[]).forEach(function(id){ var o = byId[id]; if (!o) { console.warn("missing", id, "in", t.id); return; } o.r = o.r || []; if (o.r.indexOf(t.id) < 0) o.r.push(t.id); }); });
+function label(t, full){ return full ? t.name : (SHORT[t.id] || t.name); }
+function chip(t, full){
+  return '<button type="button" class="chip' + (t.added ? " added" : "") + '" data-id="' + t.id + '" style="--sc:' + sc(stageOf(t)) + '">' + esc(label(t, full)) + '</button>';
+}
+function boxesHtml(sid, grpFilter){
+  return BOXES.filter(function(b){ return b.s === sid && (grpFilter === undefined ? !b.grp : b.grp === grpFilter); }).map(function(b){
+    return '<div class="box"><h3>' + esc(b.name) + '</h3><div class="chips">' + TERMS.filter(function(t){ return t.box === b.id; }).map(function(t){ return chip(t); }).join("") + '</div></div>';
+  }).join("");
+}
+var canvas = document.getElementById("canvas"), h = '<div class="row">';
+STAGES.filter(function(s){ return s.id !== "generic"; }).forEach(function(s){
+  if (s.id === "train") {
+    var sub = function(g){ var bx = BOXES.filter(function(b){ return b.s === "train" && b.grp === g; })[0]; return '<div class="subst"><h3>' + esc(bx.name) + '</h3><div class="chips">' + TERMS.filter(function(t){ return t.box === bx.id; }).map(function(t){ return chip(t); }).join("") + '</div></div>'; };
+    h += '<section class="col train" style="--sc:' + sc(s.id) + '"><div class="col-h"><span class="badge">' + s.n + '</span><h2>' + esc(s.name) + '</h2></div>' +
+      '<div class="subrow">' + sub("pre") + '<span class="sarrow" aria-hidden="true">→</span>' + sub("ft") + '</div>' +
+      '<div class="genlab" style="margin-top:8px">Used in both</div><div class="boxes gen">' + boxesHtml(s.id) + '</div></section>';
+    return;
+  }
+  h += '<section class="col ' + s.id + '" style="--sc:' + sc(s.id) + '"><div class="col-h"><span class="badge">' + s.n + '</span><h2>' + esc(s.name) + '</h2></div><div class="boxes">' + boxesHtml(s.id) + '</div></section>';
+});
+h += '</div>';
+var g = stageById.generic;
+h += '<section class="grow" style="--sc:' + sc("generic") + '"><div class="col-h"><span class="badge">G</span><h2>' + esc(g.name) + '</h2></div><div class="boxes">' + boxesHtml("generic") + '</div></section>';
+canvas.innerHTML = h + '<svg id="links" aria-hidden="true"></svg>';
+var svg = document.getElementById("links"), curScale = 1, lineToggle = document.getElementById("lineToggle"), selectedId = null;
+
+/* fit to one screen */
+var wrap = document.getElementById("wrap"), fitToggle = document.getElementById("fitToggle");
+function fit(){
+  canvas.style.transform = "none";
+  var sideOpen = document.getElementById("panel").classList.contains("open") && !document.body.classList.contains("mode-below");
+  var availW = window.innerWidth - (sideOpen && window.innerWidth > 900 ? 380 : 0), availH = window.innerHeight - 44;
+  var w = canvas.offsetWidth, ht = canvas.offsetHeight;
+  if (fitToggle.checked){
+    var s = Math.min(availW / w, availH / ht, 1.35);
+    canvas.style.transform = "scale(" + s + ")"; curScale = s;
+    wrap.style.height = availH + "px";
+    document.body.classList.remove("nofit");
+  } else {
+    wrap.style.height = "auto"; curScale = 1;
+    document.body.classList.add("nofit");
+  }
+}
+function refit(){ fit(); drawLines(); }
+fitToggle.addEventListener("change", refit);
+window.addEventListener("resize", refit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+fit();
+
+
+function center(el){
+  var c = canvas.getBoundingClientRect(), r = el.getBoundingClientRect();
+  return {x:(r.left - c.left + r.width/2)/curScale, y:(r.top - c.top + r.height/2)/curScale, w:r.width/curScale, h:r.height/curScale};
+}
+function drawLines(){
+  svg.setAttribute("width", canvas.offsetWidth); svg.setAttribute("height", canvas.offsetHeight);
+  svg.innerHTML = "";
+  if (!selectedId || !lineToggle.checked) return;
+  var t = byId[selectedId], from = canvas.querySelector('.chip[data-id="' + selectedId + '"]'); if (!from) return;
+  var A = center(from), out = "", labs = "";
+  (t.r||[]).forEach(function(rid){
+    var to = canvas.querySelector('.chip[data-id="' + rid + '"]'); if (!to) return;
+    var B = center(to), lab = pairLabel(selectedId, rid);
+    var dx = B.x - A.x, dy = B.y - A.y, bend = Math.max(30, Math.min(120, Math.abs(dx)*0.25 + Math.abs(dy)*0.15));
+    var mx = (A.x + B.x)/2, my = (A.y + B.y)/2 - (Math.abs(dx) > 40 ? bend : 0);
+    var cx = Math.abs(dx) > 40 ? mx : mx + bend;
+    out += '<path class="' + (lab !== undefined ? "lp" : "lo") + '" d="M' + A.x + ',' + A.y + ' Q' + cx + ',' + my + ' ' + B.x + ',' + B.y + '"/>';
+    if (lab !== undefined){
+      var lx = 0.25*A.x + 0.5*cx + 0.25*B.x, ly = 0.25*A.y + 0.5*my + 0.25*B.y, w = lab.length*6 + 10;
+      labs += '<g class="lab"><rect x="' + (lx - w/2) + '" y="' + (ly - 8) + '" width="' + w + '" height="15" rx="4"/><text x="' + lx + '" y="' + (ly + 3.5) + '" text-anchor="middle">' + esc(lab) + '</text></g>';
+    }
+  });
+  svg.innerHTML = out + labs;
+}
+lineToggle.addEventListener("change", drawLines);
+
+/* drawer */
+var panel = document.getElementById("panel"), panelBody = document.getElementById("panelBody"), belowBody = document.getElementById("belowBody"), dimToggle = document.getElementById("dimToggle");
+var mode = "side"; try { mode = localStorage.getItem("termmap-mode") || "side"; } catch(e) {}
+var mSide = document.getElementById("mSide"), mBelow = document.getElementById("mBelow");
+var jumpToggle = document.getElementById("jumpToggle"), peek = document.getElementById("peek"), belowSec = document.getElementById("below");
+try { jumpToggle.checked = localStorage.getItem("termmap-jump") !== "0"; } catch(e) { jumpToggle.checked = true; }
+jumpToggle.addEventListener("change", function(){ try { localStorage.setItem("termmap-jump", jumpToggle.checked ? "1" : "0"); } catch(e) {} updPeek(); });
+function belowInView(){ return belowSec.getBoundingClientRect().top < window.innerHeight * 0.6; }
+function updPeek(){ peek.hidden = !(mode === "below" && selectedId && !belowInView()); }
+peek.addEventListener("click", function(){ belowSec.scrollIntoView({behavior:"smooth"}); });
+window.addEventListener("scroll", function(){ updPeek(); }, {passive:true});
+function setMode(m){
+  mode = m; try { localStorage.setItem("termmap-mode", m); } catch(e) {}
+  mSide.setAttribute("aria-pressed", m === "side"); mBelow.setAttribute("aria-pressed", m === "below");
+  document.body.classList.toggle("mode-below", m === "below");
+  if (selectedId) select(selectedId, false, true);
+  updPeek();
+}
+mSide.addEventListener("click", function(){ setMode("side"); });
+mBelow.addEventListener("click", function(){ setMode("below"); });
+document.getElementById("toMap").addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
+function clearSel(){
+  canvas.querySelectorAll(".chip.sel, .chip.rel").forEach(function(c){ c.classList.remove("sel","rel"); });
+  canvas.classList.remove("dimmed");
+}
+var e_inBelow = false;
+function select(id, push, noScroll){
+  var t = byId[id]; if (!t) return; selectedId = id; document.getElementById("clearSel").hidden = false;
+  var st = stageOf(t), b = boxById[t.box], s = stageById[st];
+  clearSel();
+  canvas.querySelectorAll('.chip[data-id="' + id + '"]').forEach(function(c){ c.classList.add("sel"); });
+  (t.r||[]).forEach(function(r){ canvas.querySelectorAll('.chip[data-id="' + r + '"]').forEach(function(c){ c.classList.add("rel"); }); });
+  canvas.classList.toggle("dimmed", dimToggle.checked);
+  var touch = {}; touch[st] = 2; (t.r||[]).forEach(function(r){ var o = byId[r]; if (o) { var x = stageOf(o); if (!touch[x]) touch[x] = 1; } });
+  var where = STAGES.map(function(z){ return '<span style="background:' + (touch[z.id] ? sc(z.id) : "var(--line)") + ';opacity:' + (touch[z.id] === 1 ? .45 : 1) + '"></span>'; }).join("");
+  var wl = STAGES.map(function(z){ return '<span>' + z.n + '</span>'; }).join("");
+  var groups = {};
+  (t.r||[]).forEach(function(r){ var o = byId[r]; if (!o) return; var x = stageOf(o); (groups[x] = groups[x] || []).push(o); });
+  var rel = STAGES.filter(function(z){ return groups[z.id]; }).map(function(z){ return '<div style="margin:5px 0"><div style="font-size:.72rem;color:var(--muted);margin-bottom:3px">' + z.n + ' · ' + esc(z.name) + '</div><div class="chips">' + groups[z.id].map(function(o){ return chip(o, true); }).join("") + '</div></div>'; }).join("");
+  var prs = (t.r||[]).filter(function(r){ return pairLabel(id, r) !== undefined; }).map(function(r){ var p = pairText(id, r); return '<div class="pair">' + chip(byId[p[0]], true) + '<em>' + esc(p[1]) + ' →</em>' + chip(byId[p[2]], true) + '</div>'; }).join("");
+  var html =
+    '<div class="crumb" style="--sc:' + sc(st) + '"><span class="dot"></span>' + s.n + ' · ' + esc(s.name) + ' › ' + esc(b.name) + (t.added ? ' · <i>added</i>' : '') + '</div>' +
+    '<h2>' + esc(t.name) + '</h2>' +
+    (t.aka ? '<div class="aka">Also seen as: ' + esc(t.aka) + '</div>' : '') +
+    '<p class="def">' + esc(t.d) + '</p>' +
+    '<div class="key">' + esc(t.k) + '</div>' +
+    (t.tip ? '<div class="tip"><b>EXAM ANGLE</b>' + esc(t.tip) + '</div>' : '') +
+    '<h4>Stages it lives in (dark) and touches (light)</h4><div class="where">' + where + '</div><div class="where-l">' + wl + '</div>' +
+    (prs ? '<h4>Exam pairs</h4><div class="pairs">' + prs + '</div>' : '') +
+    (rel ? '<h4>All linked terms</h4>' + rel : '');
+  if (mode === "below") { belowBody.innerHTML = html; panel.classList.remove("open"); if (!noScroll && jumpToggle.checked && !e_inBelow) belowSec.scrollIntoView({behavior:"smooth"}); }
+  else { panelBody.innerHTML = html; panel.classList.add("open"); }
+  refit();
+  if (push !== false) { try { history.replaceState(null, "", "#" + id); } catch(e) {} }
+}
+function closePanel(){ panel.classList.remove("open"); clearSel(); selectedId = null; document.getElementById("clearSel").hidden = true; peek.hidden = true; belowBody.innerHTML = '<p class="empty">Click any term on the map.</p>'; refit(); try { history.replaceState(null, "", location.pathname + location.search); } catch(e) {} }
+document.addEventListener("click", function(e){
+  if (e.target.closest("#clearSel") || e.target.closest("#clearBelow")) { closePanel(); return; }
+  var c = e.target.closest(".chip");
+  if (c) {
+    var id = c.getAttribute("data-id");
+    if (id === selectedId && c.closest("#canvas")) { closePanel(); return; }
+    e_inBelow = !!c.closest("#below"); select(id); e_inBelow = false; updPeek(); return;
+  }
+  if (selectedId && e.target.closest("#wrap")) closePanel();
+});
+document.getElementById("closeBtn").addEventListener("click", closePanel);
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closePanel(); });
+dimToggle.addEventListener("change", function(){ canvas.classList.toggle("dimmed", dimToggle.checked && !!canvas.querySelector(".chip.sel")); });
+
+/* search */
+var q = document.getElementById("q");
+q.addEventListener("input", function(){
+  var v = q.value.trim().toLowerCase();
+  canvas.querySelectorAll(".chip").forEach(function(c){
+    var t = byId[c.getAttribute("data-id")];
+    var hay = (t.name + " " + label(t) + " " + (t.aka||"") + " " + t.id).toLowerCase();
+    c.classList.toggle("hit", !!v && hay.indexOf(v) > -1);
+    c.classList.toggle("miss", !!v && hay.indexOf(v) < 0);
+  });
+});
+q.addEventListener("keydown", function(e){ if (e.key === "Enter"){ var hit = canvas.querySelector(".chip.hit"); if (hit) select(hit.getAttribute("data-id")); } });
+
+function fromHash(){ var hh = (location.hash || "").slice(1); if (byId[hh]) select(hh, false); }
+window.addEventListener("hashchange", fromHash);
+setMode(mode);
+fromHash();
+})();
+
+</script>
+</body>
+</html>
