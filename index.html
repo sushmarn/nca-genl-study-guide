@@ -1087,7 +1087,7 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <h3 id="C6"><span class="num">C.6</span>Decoding: how the next token is chosen</h3>
 <p>The model outputs a probability for every token in the vocabulary. A <b>decoding strategy</b> picks one.</p>
 <div class="fig">
-<div class="figtitle">How temperature changes next-token probabilities<span>Prompt: "The capital of France is ___" · bar height = probability of each word</span></div>
+<div class="figtitle">How temperature changes next-token probabilities<span><b>T = temperature: the randomness dial</b><br>Prompt: "The capital of France is ___" · bar height = probability of each word</span></div>
 <svg viewBox="0 0 720 232" role="img" aria-label="Temperature effect on distribution" style="max-width:640px;display:block;margin:0 auto">
   <text x="10" y="18" class="b">T = 0.3 (sharp)</text>
   <rect x="20" y="40" width="40" height="140" class="bxa"/><rect x="70" y="160" width="40" height="20" class="bx"/><rect x="120" y="172" width="40" height="8" class="bx"/><rect x="170" y="176" width="40" height="4" class="bx"/>
