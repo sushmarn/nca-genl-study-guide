@@ -794,63 +794,67 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <h3 id="C0"><span class="num">C.0</span>The big picture: training vs inference</h3>
 <p>Before the parts, the whole machine. The <b>same forward pass</b> (tokenizer → embeddings → transformer blocks → LM head) runs in both. Only the <b>last step</b> differs: training checks the answer and fixes the weights; inference picks a token and repeats.</p>
 <div class="fig">
-<svg viewBox="0 0 760 560" role="img" aria-label="Training versus inference: the same forward pass, then loss and backprop for training, or pick a token and repeat for inference">
+<svg viewBox="0 0 760 586" role="img" aria-label="Training versus inference: the same forward pass, with self-attention computing Q, K and V, then loss and backprop for training, or pick a token and repeat for inference">
   <defs>
     <marker id="c0a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" class="ah"/></marker>
     <marker id="c0t" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" style="fill:var(--trap-bar)"/></marker>
     <marker id="c0c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" class="aha"/></marker>
   </defs>
-  <rect x="10" y="10" width="360" height="540" rx="12" style="fill:none;stroke:var(--line)"/>
+  <rect x="10" y="10" width="360" height="566" rx="12" style="fill:none;stroke:var(--line)"/>
   <text x="180" y="34" text-anchor="middle" class="b" style="font-size:15px">Training</text>
   <text x="180" y="52" text-anchor="middle" class="sm">once, by the model maker · weights change</text>
-  <rect x="390" y="10" width="360" height="540" rx="12" style="fill:none;stroke:var(--line)"/>
+  <rect x="390" y="10" width="360" height="566" rx="12" style="fill:none;stroke:var(--line)"/>
   <text x="570" y="34" text-anchor="middle" class="b" style="font-size:15px">Inference</text>
   <text x="570" y="52" text-anchor="middle" class="sm">every time you chat · weights frozen</text>
-
   <rect class="bx" x="60" y="66" width="240" height="40" rx="8"/><text x="180" y="82" text-anchor="middle" class="b">I love green ___</text><text x="180" y="98" text-anchor="middle" class="sm">plus the real answer: “tea”</text>
   <path class="ln" d="M180,106 V120" marker-end="url(#c0a)"/>
   <rect class="bx" x="60" y="122" width="240" height="34" rx="8"/><text x="180" y="144" text-anchor="middle" class="b">Tokenizer</text>
   <path class="ln" d="M180,156 V170" marker-end="url(#c0a)"/>
   <rect class="bx" x="60" y="172" width="240" height="34" rx="8"/><text x="180" y="194" text-anchor="middle" class="b">Embedding layer + position</text>
   <path class="ln" d="M180,206 V220" marker-end="url(#c0a)"/>
-  <rect x="60" y="222" width="240" height="130" rx="10" style="fill:none;stroke:var(--svg-stroke);stroke-dasharray:4 3"/>
+  <rect x="60" y="222" width="240" height="156" rx="10" style="fill:none;stroke:var(--svg-stroke);stroke-dasharray:4 3"/>
   <text x="180" y="240" text-anchor="middle" class="b" style="font-size:12px">Transformer block × N · C.3</text>
-  <rect class="bxa" x="80" y="250" width="200" height="40" rx="8"/><text x="180" y="266" text-anchor="middle" class="b">Self-attention · C.1</text><text x="180" y="282" text-anchor="middle" class="sm">tokens look at each other</text>
-  <path class="ln" d="M180,290 V300" marker-end="url(#c0a)"/>
-  <rect class="bxa" x="80" y="302" width="200" height="40" rx="8"/><text x="180" y="318" text-anchor="middle" class="b">Feed-forward</text><text x="180" y="334" text-anchor="middle" class="sm">processes each token</text>
-  <path class="ln" d="M180,352 V366" marker-end="url(#c0a)"/>
-  <rect class="bx" x="60" y="368" width="240" height="40" rx="8"/><text x="180" y="384" text-anchor="middle" class="b">LM head + softmax</text><text x="180" y="400" text-anchor="middle" class="sm">probability for every token</text>
-  <path class="ln" d="M180,408 V422" marker-end="url(#c0a)"/>
-  <rect class="bx" x="60" y="424" width="240" height="34" rx="8"/><text x="180" y="446" text-anchor="middle" class="b">Prediction: “tea” 40%</text>
-  <path class="ln" d="M180,458 V472" marker-end="url(#c0a)"/>
-  <rect x="60" y="474" width="240" height="40" rx="8" style="fill:var(--trap-bg);stroke:var(--trap-bar);stroke-width:1.6"/><text x="180" y="490" text-anchor="middle" class="b">Loss: compare with real “tea”</text><text x="180" y="506" text-anchor="middle" class="sm">cross-entropy · how wrong?</text>
-  <path d="M300,494 H335 V189 H302" style="stroke:var(--trap-bar);stroke-width:2;stroke-dasharray:6 4;fill:none" marker-end="url(#c0t)"/>
-  <path d="M335,270 H282" style="stroke:var(--trap-bar);stroke-width:2;stroke-dasharray:6 4;fill:none" marker-end="url(#c0t)"/>
-  <path d="M335,322 H282" style="stroke:var(--trap-bar);stroke-width:2;stroke-dasharray:6 4;fill:none" marker-end="url(#c0t)"/>
-  <path d="M335,388 H302" style="stroke:var(--trap-bar);stroke-width:2;stroke-dasharray:6 4;fill:none" marker-end="url(#c0t)"/>
-  <text x="180" y="536" text-anchor="middle" class="sm">dashed = backprop updates the weights</text>
-
+  <rect class="bxa" x="80" y="250" width="200" height="66" rx="8"/><text x="180" y="266" text-anchor="middle" class="b">Self-attention · C.1</text><text x="180" y="281" text-anchor="middle" class="sm">tokens look at each other</text>
+  <rect class="bx" x="87" y="289" width="58" height="20" rx="5"/><text x="116" y="303" text-anchor="middle" style="font-size:11px"><tspan class="b acc">Q</tspan> query</text>
+  <rect class="bx" x="151" y="289" width="58" height="20" rx="5"/><text x="180" y="303" text-anchor="middle" style="font-size:11px"><tspan class="b acc">K</tspan> key</text>
+  <rect class="bx" x="215" y="289" width="58" height="20" rx="5"/><text x="244" y="303" text-anchor="middle" style="font-size:11px"><tspan class="b acc">V</tspan> value</text>
+  <path class="ln" d="M180,316 V326" marker-end="url(#c0a)"/>
+  <rect class="bxa" x="80" y="328" width="200" height="40" rx="8"/><text x="180" y="344" text-anchor="middle" class="b">Feed-forward</text><text x="180" y="360" text-anchor="middle" class="sm">processes each token</text>
+  <path class="ln" d="M180,378 V392" marker-end="url(#c0a)"/>
+  <rect class="bx" x="60" y="394" width="240" height="40" rx="8"/><text x="180" y="410" text-anchor="middle" class="b">LM head + softmax</text><text x="180" y="426" text-anchor="middle" class="sm">probability for every token</text>
+  <path class="ln" d="M180,434 V448" marker-end="url(#c0a)"/>
+  <rect class="bx" x="60" y="450" width="240" height="34" rx="8"/><text x="180" y="472" text-anchor="middle" class="b">Prediction: “tea” 40%</text>
+  <path class="ln" d="M180,484 V498" marker-end="url(#c0a)"/>
+  <rect x="60" y="500" width="240" height="40" rx="8" style="fill:var(--trap-bg);stroke:var(--trap-bar);stroke-width:1.6"/><text x="180" y="516" text-anchor="middle" class="b">Loss: compare with real “tea”</text><text x="180" y="532" text-anchor="middle" class="sm">cross-entropy · how wrong?</text>
+  <path d="M300,520 H335 V189 H302" style="stroke:var(--trap-bar);stroke-width:2;stroke-dasharray:6 4;fill:none" marker-end="url(#c0t)"/>
+  <path d="M335,283 H282" style="stroke:var(--trap-bar);stroke-width:2;stroke-dasharray:6 4;fill:none" marker-end="url(#c0t)"/>
+  <path d="M335,348 H282" style="stroke:var(--trap-bar);stroke-width:2;stroke-dasharray:6 4;fill:none" marker-end="url(#c0t)"/>
+  <path d="M335,414 H302" style="stroke:var(--trap-bar);stroke-width:2;stroke-dasharray:6 4;fill:none" marker-end="url(#c0t)"/>
+  <text x="180" y="562" text-anchor="middle" class="sm">dashed = backprop updates the weights (incl. W_Q, W_K, W_V)</text>
   <rect class="bx" x="440" y="66" width="240" height="40" rx="8"/><text x="560" y="82" text-anchor="middle" class="b">I love green ___</text><text x="560" y="98" text-anchor="middle" class="sm">your prompt, no answer given</text>
   <path class="ln" d="M560,106 V120" marker-end="url(#c0a)"/>
   <rect class="bx" x="440" y="122" width="240" height="34" rx="8"/><text x="560" y="144" text-anchor="middle" class="b">Tokenizer</text>
   <path class="ln" d="M560,156 V170" marker-end="url(#c0a)"/>
   <rect class="bx" x="440" y="172" width="240" height="34" rx="8"/><text x="560" y="194" text-anchor="middle" class="b">Embedding layer + position</text>
   <path class="ln" d="M560,206 V220" marker-end="url(#c0a)"/>
-  <rect x="440" y="222" width="240" height="130" rx="10" style="fill:none;stroke:var(--svg-stroke);stroke-dasharray:4 3"/>
+  <rect x="440" y="222" width="240" height="156" rx="10" style="fill:none;stroke:var(--svg-stroke);stroke-dasharray:4 3"/>
   <text x="560" y="240" text-anchor="middle" class="b" style="font-size:12px">Transformer block × N · C.3</text>
-  <rect class="bxa" x="460" y="250" width="200" height="40" rx="8"/><text x="560" y="266" text-anchor="middle" class="b">Self-attention · C.1</text><text x="560" y="282" text-anchor="middle" class="sm">tokens look at each other</text>
-  <path class="ln" d="M560,290 V300" marker-end="url(#c0a)"/>
-  <rect class="bxa" x="460" y="302" width="200" height="40" rx="8"/><text x="560" y="318" text-anchor="middle" class="b">Feed-forward</text><text x="560" y="334" text-anchor="middle" class="sm">processes each token</text>
-  <path class="ln" d="M560,352 V366" marker-end="url(#c0a)"/>
-  <rect class="bx" x="440" y="368" width="240" height="40" rx="8"/><text x="560" y="384" text-anchor="middle" class="b">LM head + softmax</text><text x="560" y="400" text-anchor="middle" class="sm">probability for every token</text>
-  <path class="ln" d="M560,408 V422" marker-end="url(#c0a)"/>
-  <rect class="bx" x="440" y="424" width="240" height="34" rx="8"/><text x="560" y="446" text-anchor="middle" class="b">Prediction: “tea” 62%</text>
-  <path class="ln" d="M560,458 V472" marker-end="url(#c0a)"/>
-  <rect class="bxa" x="440" y="474" width="240" height="40" rx="8"/><text x="560" y="490" text-anchor="middle" class="b">Pick next token · C.6</text><text x="560" y="506" text-anchor="middle" class="sm">greedy · top-k · temperature</text>
-  <path class="lna" d="M680,494 H715 V86 H682" style="stroke-dasharray:6 4" marker-end="url(#c0c)"/>
-  <text x="560" y="536" text-anchor="middle" class="sm">dashed = add “tea” to the prompt, run again</text>
+  <rect class="bxa" x="460" y="250" width="200" height="66" rx="8"/><text x="560" y="266" text-anchor="middle" class="b">Self-attention · C.1</text><text x="560" y="281" text-anchor="middle" class="sm">tokens look at each other</text>
+  <rect class="bx" x="467" y="289" width="58" height="20" rx="5"/><text x="496" y="303" text-anchor="middle" style="font-size:11px"><tspan class="b acc">Q</tspan> query</text>
+  <rect class="bx" x="531" y="289" width="58" height="20" rx="5"/><text x="560" y="303" text-anchor="middle" style="font-size:11px"><tspan class="b acc">K</tspan> key</text>
+  <rect class="bx" x="595" y="289" width="58" height="20" rx="5"/><text x="624" y="303" text-anchor="middle" style="font-size:11px"><tspan class="b acc">V</tspan> value</text>
+  <path class="ln" d="M560,316 V326" marker-end="url(#c0a)"/>
+  <rect class="bxa" x="460" y="328" width="200" height="40" rx="8"/><text x="560" y="344" text-anchor="middle" class="b">Feed-forward</text><text x="560" y="360" text-anchor="middle" class="sm">processes each token</text>
+  <path class="ln" d="M560,378 V392" marker-end="url(#c0a)"/>
+  <rect class="bx" x="440" y="394" width="240" height="40" rx="8"/><text x="560" y="410" text-anchor="middle" class="b">LM head + softmax</text><text x="560" y="426" text-anchor="middle" class="sm">probability for every token</text>
+  <path class="ln" d="M560,434 V448" marker-end="url(#c0a)"/>
+  <rect class="bx" x="440" y="450" width="240" height="34" rx="8"/><text x="560" y="472" text-anchor="middle" class="b">Prediction: “tea” 62%</text>
+  <path class="ln" d="M560,484 V498" marker-end="url(#c0a)"/>
+  <rect class="bxa" x="440" y="500" width="240" height="40" rx="8"/><text x="560" y="516" text-anchor="middle" class="b">Pick next token · C.6</text><text x="560" y="532" text-anchor="middle" class="sm">greedy · top-k · temperature</text>
+  <path class="lna" d="M680,520 H715 V86 H682" style="stroke-dasharray:6 4" marker-end="url(#c0c)"/>
+  <text x="560" y="562" text-anchor="middle" class="sm">dashed = add “tea” to the prompt, run again</text>
 </svg>
-<div class="cap">The middle steps are identical in both columns. The tokenizer has no weights, so backprop never touches it.</div>
+<div class="cap">The middle steps are identical in both columns. Inside self-attention, each token gets three vectors: <b>Q</b> (query), <b>K</b> (key), <b>V</b> (value), made with the learned matrices W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>. The tokenizer has no weights, so backprop never touches it.</div>
 </div>
 <div class="key">Same forward pass; training adds loss and backprop.</div>
 
