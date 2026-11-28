@@ -939,9 +939,25 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <table>
 <tr><th></th><th>Parameters</th><th>Hyperparameters</th><th>Activations</th></tr>
 <tr><td><b>What</b></td><td>Numbers the model <b>learns</b></td><td>Settings <b>you choose</b> before training</td><td>Numbers <b>computed</b> on each pass</td></tr>
-<tr><td><b>Examples</b></td><td>Weights and biases: w₁, b₁ (house); embedding table, W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, W₁, W₂, W<sub>out</sub>, LayerNorm γ, β</td><td>Learning rate, batch size, epochs, number of layers, number of heads</td><td>y₁ = 11 (house); x, Q, K, V, a₁, h₁, logits</td></tr>
+<tr><td><b>Examples</b></td><td>Weights and biases: w₁, b₁ (house); embedding table, W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, W₁, W₂, W<sub>out</sub>, LayerNorm γ, β</td><td>Learning rate (and its schedule), batch size, number of epochs, number of layers, number of heads, hidden size, context length, dropout, choice of optimizer</td><td>y₁ = 11 (house); x, Q, K, V, a₁, h₁, logits</td></tr>
 <tr><td><b>Training</b></td><td><b>Change</b> every step (backprop + optimizer)</td><td><b>Fixed</b>; never learned (a learning-rate schedule is still set by you)</td><td>Recomputed every pass, then thrown away</td></tr>
 <tr><td><b>Inference</b></td><td><b>Frozen</b></td><td>Not used, except design choices like number of layers</td><td>Recomputed every pass, then thrown away</td></tr>
+</table>
+
+<p><b>Where the other training terms fit:</b></p>
+<table>
+<tr><th>Term</th><th>What it is</th><th>Category</th></tr>
+<tr><td><b>Batch</b></td><td>The chunk of data used in one step</td><td>Data (not a number the model holds)</td></tr>
+<tr><td><b>Batch size</b></td><td>How many examples are in each batch</td><td>Hyperparameter</td></tr>
+<tr><td><b>Step</b></td><td>One round: forward → loss → backprop → update</td><td>A unit of training; parameters change once per step</td></tr>
+<tr><td><b>Epoch</b></td><td>One full pass over the whole training data</td><td>A unit of training</td></tr>
+<tr><td><b>Number of epochs</b></td><td>How many full passes to make</td><td>Hyperparameter</td></tr>
+<tr><td><b>Total steps</b></td><td>(examples ÷ batch size) × epochs</td><td>Follows from the hyperparameters</td></tr>
+<tr><td><b>Layer</b> (= block)</td><td>One stage of the model: attention + FFN</td><td>Part of the model; <b>holds</b> parameters</td></tr>
+<tr><td><b>Number of layers</b></td><td>How many layers are stacked</td><td>Hyperparameter (fixed design choice)</td></tr>
+<tr><td><b>Learning rate</b></td><td>Size of each weight nudge</td><td>Hyperparameter</td></tr>
+<tr><td><b>Loss</b></td><td>One number: how wrong this step's prediction was</td><td>Computed each step, then thrown away (like an activation)</td></tr>
+<tr><td><b>Gradient</b></td><td>Each parameter's share of the blame</td><td>Computed during backprop, used for the update, then thrown away</td></tr>
 </table>
 <div class="key">Parameters learned; hyperparameters chosen; activations computed.</div>
 
