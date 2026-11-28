@@ -1558,6 +1558,7 @@ exp_manager:        # logging &amp; checkpoints
 <div class="key">In-flight batching refills slots every generation step.</div>
 
 <h3 id="F2"><span class="num">F.2</span>Model optimization <span class="heat hot" title="quantization">Reported 5/9</span></h3>
+<p><b>In short:</b> a trained model is big and slow to serve. <b>Model optimization</b> makes it smaller and faster <b>after training</b>, usually trading a little accuracy: store numbers in fewer bits (<b>quantization</b>), cut unimportant weights (<b>pruning</b>), or train a small model to copy a big one (<b>distillation</b>).</p>
 <div class="tbl"><table>
 <tr><th>Technique</th><th>What it does</th><th>Trade-off</th></tr>
 <tr><td><b>Quantization</b></td><td>Store/compute in lower precision: FP16 → <b>INT8, FP8, INT4</b></td><td>Less memory, faster; small accuracy loss</td></tr>
@@ -1580,6 +1581,7 @@ exp_manager:        # logging &amp; checkpoints
 <div class="key">Fewer bits per weight; same number of weights.</div>
 
 <h3 id="F3"><span class="num">F.3</span>The NVIDIA stack map (memorise) <span class="heat hot" title="NeMo, Triton, TensorRT, CUDA">Reported 6/9</span></h3>
+<p><b>In short:</b> NVIDIA has a tool for every stage of an LLM's life. Read the map left to right, in the same order you would build an app: <b>prepare data → train → customize → optimize → serve and guard</b>. Most exam questions ask "which NVIDIA tool fits this job?"</p>
 <div class="fig">
 <svg viewBox="0 0 760 360" role="img" aria-label="NVIDIA tools by lifecycle stage">
   <defs><marker id="ar11" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" class="ah"/></marker></defs>
@@ -1633,6 +1635,7 @@ exp_manager:        # logging &amp; checkpoints
 <p><b>Newer names you may see:</b> NVIDIA <b>Dynamo</b> is a distributed inference-serving framework (splits prefill and decode across GPUs); Nemotron is NVIDIA's own open model family; <b>Model Optimizer</b> handles quantization, pruning and distillation; <b>Blueprints</b> are reference workflows (e.g., a RAG blueprint).</p>
 
 <h3 id="F4"><span class="num">F.4</span>GPU fundamentals</h3>
+<p><b>In short:</b> why AI runs on GPUs. Neural networks are mostly <b>matrix multiplications</b>, and a GPU does thousands of them in parallel. Its memory (HBM) decides <b>how big a model fits</b>; its memory speed (bandwidth) decides <b>how fast tokens come out</b>.</p>
 <ol class="pts">
 <li><b>CPU:</b> a few powerful cores, good at sequential, branching logic.</li>
 <li><b>GPU:</b> thousands of simpler cores doing the same maths on lots of data at once. Neural nets are mostly <b>matrix multiplications</b>, which is exactly what GPUs parallelise.</li>
@@ -1643,6 +1646,7 @@ exp_manager:        # logging &amp; checkpoints
 <div class="key">GPUs win by parallel matrix multiplication.</div>
 
 <h3 id="F5"><span class="num">F.5</span>Deployment &amp; LLMOps <span class="heat mild" title="LLMOps, A/B">Reported 2/9</span></h3>
+<p><b>In short:</b> <b>LLMOps</b> = everything needed to keep a deployed model running well in production: package it, scale it with traffic, monitor speed and quality, release new versions safely, and control cost.</p>
 <ol class="pts">
 <li><b>Packaging:</b> containers (Docker), orchestrated with <b>Kubernetes</b> and Helm charts.</li>
 <li><b>Scaling:</b> <b>horizontal</b> (more replicas behind a load balancer, autoscaling on queue length/GPU use) vs <b>vertical</b> (bigger GPU).</li>
