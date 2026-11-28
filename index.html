@@ -1299,15 +1299,15 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <ol class="pts">
 <li><b>Chunk size:</b> too small loses context; too large dilutes relevance and wastes context tokens. <b>Overlap</b> keeps sentences from being cut in half.</li>
 <li><b>Embedding model:</b> use the <b>same model for documents and queries</b>. Changing it means re-embedding everything.</li>
-<li><b>Vector index:</b> exact (flat) search is accurate but slow; <b>ANN</b> (approximate nearest neighbour) indexes trade a little recall for big speed: <b>HNSW</b> (graph), <b>IVF</b> (clusters), <b>PQ</b> (compression), <b>CAGRA</b> (NVIDIA GPU graph index).</li>
-<li><b>Hybrid search:</b> combine keyword search (BM25) with dense vectors. Helps with exact names, codes, IDs.</li>
-<li><b>Reranking:</b> a cross-encoder re-scores the top results for precision.</li>
+<li><b>Vector index:</b> exact (flat) search is accurate but slow; <b>ANN</b> (approximate nearest neighbour) indexes trade a little recall for big speed: <b>HNSW</b> (Hierarchical Navigable Small World: a graph), <b>IVF</b> (Inverted File: clusters), <b>PQ</b> (Product Quantization: compression), <b>CAGRA</b> (NVIDIA's GPU graph index, in cuVS). <b>Milvus, FAISS, pgvector</b> are vector databases / libraries that use these indexes.</li>
+<li><b>Hybrid search</b> (at the retrieval step): run keyword search (BM25) <b>and</b> vector search, then merge the results. Helps with exact names, codes, IDs.</li>
+<li><b>Reranking:</b> a <b>cross-encoder</b> reads the query <b>and</b> each chunk together and gives a relevance score. More accurate but slower than the embedding model (a <b>bi-encoder</b>, which encodes query and chunk separately), so it only re-scores the top results.</li>
 <li><b>Metadata filtering &amp; access control:</b> enterprise RAG must only retrieve documents the user is allowed to see.</li>
 <li><b>Freshness:</b> re-index when documents change; no model retraining needed.</li>
 </ol>
 <h4>D.4.2 Evaluating RAG</h4>
 <ol class="pts">
-<li><b>Retrieval:</b> recall@k, precision@k, MRR, nDCG. Did the right chunk come back?</li>
+<li><b>Retrieval:</b> did the right chunk come back? <b>recall@k</b> (was a correct chunk in the top k?), <b>precision@k</b> (how many of the top k are relevant?), <b>MRR</b> (Mean Reciprocal Rank: how high the first correct chunk ranks), <b>nDCG</b> (normalized Discounted Cumulative Gain: quality of the whole ranking order).</li>
 <li><b>Generation:</b> <b>faithfulness/groundedness</b> (answer supported by context?), answer relevance, context relevance. Tools: RAGAS, NeMo Evaluator.</li>
 </ol>
 <div class="key">RAG adds knowledge; fine-tuning changes behaviour.</div>
