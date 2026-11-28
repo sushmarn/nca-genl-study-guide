@@ -1087,14 +1087,15 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <h3 id="C6"><span class="num">C.6</span>Decoding: how the next token is chosen</h3>
 <p>The model outputs a probability for every token in the vocabulary. A <b>decoding strategy</b> picks one.</p>
 <div class="fig">
-<svg viewBox="0 0 720 200" role="img" aria-label="Temperature effect on distribution">
+<div class="figtitle">How temperature changes next-token probabilities<span>Prompt: "The capital of France is ___" · bar height = probability of each word</span></div>
+<svg viewBox="0 0 720 232" role="img" aria-label="Temperature effect on distribution" style="max-width:640px;display:block;margin:0 auto">
   <text x="10" y="18" class="b">T = 0.3 (sharp)</text>
   <rect x="20" y="40" width="40" height="140" class="bxa"/><rect x="70" y="160" width="40" height="20" class="bx"/><rect x="120" y="172" width="40" height="8" class="bx"/><rect x="170" y="176" width="40" height="4" class="bx"/>
   <text x="255" y="18" class="b">T = 1.0 (as trained)</text>
   <rect x="265" y="80" width="40" height="100" class="bxa"/><rect x="315" y="120" width="40" height="60" class="bx"/><rect x="365" y="145" width="40" height="35" class="bx"/><rect x="415" y="160" width="40" height="20" class="bx"/>
   <text x="500" y="18" class="b">T = 2.0 (flat)</text>
   <rect x="510" y="115" width="40" height="65" class="bxa"/><rect x="560" y="125" width="40" height="55" class="bx"/><rect x="610" y="133" width="40" height="47" class="bx"/><rect x="660" y="140" width="40" height="40" class="bx"/>
-  <text x="20" y="196" class="sm">"Paris" dominates → predictable</text><text x="510" y="196" class="sm">all words similar → creative / random</text>
+  <text x="40" y="196" text-anchor="middle" class="sm">Paris</text><text x="90" y="196" text-anchor="middle" class="sm">Lyon</text><text x="140" y="196" text-anchor="middle" class="sm">Nice</text><text x="190" y="196" text-anchor="middle" class="sm">London</text><text x="285" y="196" text-anchor="middle" class="sm">Paris</text><text x="335" y="196" text-anchor="middle" class="sm">Lyon</text><text x="385" y="196" text-anchor="middle" class="sm">Nice</text><text x="435" y="196" text-anchor="middle" class="sm">London</text><text x="530" y="196" text-anchor="middle" class="sm">Paris</text><text x="580" y="196" text-anchor="middle" class="sm">Lyon</text><text x="630" y="196" text-anchor="middle" class="sm">Nice</text><text x="680" y="196" text-anchor="middle" class="sm">London</text><text x="20" y="222" class="sm">"Paris" dominates → predictable</text><text x="265" y="222" class="sm">balanced</text><text x="510" y="222" class="sm">all words similar → creative / random</text>
 </svg>
 </div>
 <div class="tbl"><table>
