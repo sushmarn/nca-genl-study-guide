@@ -1181,28 +1181,40 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 </ol>
 <div class="key">Soft prompt: learned vectors steer a frozen model.</div>
 <h4>D.2.2 PEFT methods: LoRA, QLoRA, adapters</h4>
-<p><b>PEFT = Parameter-Efficient Fine-Tuning</b> (ladder rung 3): freeze the base model and train only a small number of extra parameters. <b>LoRA, QLoRA and adapters are types of PEFT</b>; LoRA (Low-Rank Adaptation) is the most common.</p>
+<p><b>PEFT = Parameter-Efficient Fine-Tuning</b> (ladder rung 3): freeze the base model and train only a small number of extra parameters. Three types:</p>
+<p><b>1 · LoRA (Low-Rank Adaptation)</b>: the most common</p>
 <div class="fig">
-<svg viewBox="0 0 620 210" role="img" aria-label="LoRA diagram">
-  <rect class="bx" x="40" y="40" width="160" height="130" rx="6"/><text x="70" y="100" class="b">W (frozen)</text><text x="70" y="120" class="sm">d × d, e.g. 4096²</text>
-  <text x="225" y="112" class="b" style="font-size:22px">+</text>
-  <rect class="bxa" x="260" y="40" width="30" height="130" rx="4"/><text x="266" y="185" class="b">B</text><text x="240" y="200" class="sm">d × r</text>
-  <text x="300" y="112" class="b">×</text>
-  <rect class="bxa" x="320" y="90" width="160" height="30" rx="4"/><text x="395" y="140" class="b">A</text><text x="380" y="155" class="sm">r × d</text>
-  <text x="500" y="100" class="b">r ≪ d</text><text x="500" y="120" class="sm">(e.g. r = 8)</text>
-  <text x="40" y="25" class="b">h = W·x + (B·A)·x</text>
+<div class="figtitle">LoRA: frozen W plus a small learned change B·A<span>Only the green B and A are trained · new output h = W·x + (B·A)·x</span></div>
+<svg viewBox="0 0 620 200" role="img" aria-label="LoRA diagram" style="max-width:560px;display:block;margin:0 auto">
+  <rect class="bx" x="30" y="30" width="160" height="130" rx="6"/><text x="110" y="82" text-anchor="middle" class="b">W (frozen)</text><text x="110" y="102" text-anchor="middle" class="sm">original weights</text><text x="110" y="120" text-anchor="middle" class="sm">4096 × 4096 = 16.8M</text>
+  <text x="218" y="102" class="b" style="font-size:22px">+</text>
+  <rect class="bxa" x="250" y="30" width="30" height="130" rx="4"/><text x="265" y="178" text-anchor="middle" class="b">B</text><text x="265" y="194" text-anchor="middle" class="sm">4096 × 8</text>
+  <text x="296" y="102" class="b">×</text>
+  <rect class="bxa" x="316" y="80" width="160" height="30" rx="4"/><text x="396" y="130" text-anchor="middle" class="b">A</text><text x="396" y="146" text-anchor="middle" class="sm">8 × 4096</text>
+  <text x="500" y="82" class="b">rank r = 8</text><text x="500" y="102" class="sm">B and A together:</text><text x="500" y="118" class="sm">65k numbers</text><text x="500" y="134" class="sm">(not 16.8M)</text>
 </svg>
-<div class="cap">Only A and B train. For d = 4096, r = 8: 65k params instead of 16.8M per matrix.</div>
 </div>
 <ol class="pts">
-<li>Freeze the pretrained weights W. Learn the update as two small matrices <b>B·A</b> of rank r.</li>
-<li>Trains well under 1% of parameters, so it needs far less GPU memory.</li>
-<li>After training, B·A can be <b>merged into W</b>: <b>no extra inference latency</b>.</li>
-<li>Keep one base model and swap small LoRA adapters per task or customer.</li>
-<li><b>QLoRA:</b> quantize the frozen base to <b>4-bit (NF4)</b>, train LoRA adapters on top. Fine-tune very large models on a single GPU.</li>
-<li><b>Adapters</b> (older PEFT): small bottleneck layers inserted between layers. They do add some inference latency.</li>
+<li><b>Freeze</b> each big weight matrix <b>W</b> (e.g. 4096 × 4096 = 16.8M numbers).</li>
+<li>Instead of changing W, learn a small <b>change</b> made of two thin matrices, <b>B</b> and <b>A</b>. Multiplied together, B·A is a full-size change, but only 65k numbers are trained.</li>
+<li><b>Rank r</b> = how thin B and A are (here 8). Smaller r = fewer numbers to train.</li>
+<li>After training, add the change into W once: <b>W<sub>new</sub> = W + B·A</b>. It is the same size as W, so there is <b>no extra inference latency</b>.</li>
+<li>The trained B and A are a small file, often called a <b>LoRA adapter</b>. Keep one base model and swap the file per task or customer.</li>
 </ol>
-<div class="key">LoRA trains tiny low-rank matrices; base frozen.</div>
+<div class="key">LoRA trains a tiny change; merges in, no slowdown.</div>
+<p><b>2 · QLoRA (Quantized LoRA)</b></p>
+<ol class="pts">
+<li><b>Quantize</b> (compress) the frozen base model's weights to <b>4-bit</b> numbers (the NF4 format), using about 4× less memory than 16-bit.</li>
+<li>Then do normal LoRA on top.</li>
+<li>Result: fine-tune <b>very large models on a single GPU</b>.</li>
+</ol>
+<p><b>3 · Adapters</b> (older PEFT method)</p>
+<ol class="pts">
+<li>Insert small <b>new layers inside each transformer layer</b> (e.g. after attention and after the FFN).</li>
+<li>Each one shrinks the vector and then expands it back (a "<b>bottleneck</b>"). Only these new layers are trained.</li>
+<li>They stay as extra layers at inference, so they <b>add some latency</b>. LoRA does not, because it merges into W.</li>
+</ol>
+<div class="trap"><b class="t">TRAP</b>A "LoRA adapter" is just LoRA's small B·A file, not the older <b>adapter</b> method. LoRA: no added latency. Adapters: some added latency.</div>
 <h4>D.2.3 Transfer learning · reported by HL (2 questions)</h4>
 <ol class="pts">
 <li><b>Transfer learning</b> = reuse a model trained on one task/data as the starting point for another.</li>
