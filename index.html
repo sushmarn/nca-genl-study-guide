@@ -1510,8 +1510,10 @@ exp_manager:        # logging &amp; checkpoints
 <div class="part-meta"><span class="pill dom" style="background:var(--d-sw)">Software Dev 24%</span><span class="pill dom" style="background:var(--d-exp)">Experimentation 22%</span><span class="pill">Days 3–4</span><span class="pill">Highest priority</span></div>
 
 <h3 id="F1"><span class="num">F.1</span>How LLM inference works <span class="heat mild" title="batching, GPU memory">Reported 2/9</span></h3>
+<p><b>In short:</b> when you send a prompt, inference runs in <b>two phases</b>. <b>Prefill</b> reads your whole prompt at once (the wait before the first word appears). <b>Decode</b> then writes the answer <b>one token at a time</b>, reusing the saved K and V vectors of earlier tokens (the <b>KV cache</b>) so they are never recomputed.</p>
 <div class="fig">
-<svg viewBox="0 0 740 200" role="img" aria-label="Prefill and decode phases with KV cache">
+<div class="figtitle">Two phases of LLM inference<span>Prefill reads the prompt once · Decode writes one token per loop · KV cache saves past work</span></div>
+<svg viewBox="0 0 740 200" role="img" aria-label="Prefill and decode phases with KV cache" style="max-width:660px;display:block;margin:0 auto">
   <defs><marker id="ar10" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" class="ah"/></marker></defs>
   <rect class="bxa" x="10" y="30" width="260" height="90" rx="8"/><text x="22" y="55" class="b">PREFILL</text><text x="22" y="76" class="sm">whole prompt processed in parallel</text><text x="22" y="94" class="sm">compute-bound</text><text x="22" y="112" class="sm">sets Time To First Token (TTFT)</text>
   <rect class="bxa" x="330" y="30" width="260" height="90" rx="8"/><text x="342" y="55" class="b">DECODE (loop)</text><text x="342" y="76" class="sm">one new token per step</text><text x="342" y="94" class="sm">memory-bandwidth-bound</text><text x="342" y="112" class="sm">sets time per output token (TPOT)</text>
@@ -1539,8 +1541,10 @@ exp_manager:        # logging &amp; checkpoints
 <li><b>Streaming:</b> send tokens as they are generated to improve perceived latency.</li>
 </ol>
 <h4>F.1.2 Batching (frequently tested)</h4>
+<p><b>Batching</b> = serving several users' requests together on one GPU, so it stays busy. The question is <b>when</b> new requests are allowed to join.</p>
 <div class="fig">
-<svg viewBox="0 0 740 200" role="img" aria-label="Static vs in-flight batching">
+<div class="figtitle">Static vs in-flight batching<span>Each bar = one user's request over time · dashed = GPU slot sitting idle</span></div>
+<svg viewBox="0 0 740 200" role="img" aria-label="Static vs in-flight batching" style="max-width:660px;display:block;margin:0 auto">
   <text x="10" y="18" class="b">Static batching</text>
   <rect class="bxa" x="10" y="28" width="300" height="18"/><rect class="bxa" x="10" y="50" width="120" height="18"/><rect class="bx" x="130" y="50" width="180" height="18" style="stroke-dasharray:3 3"/><rect class="bxa" x="10" y="72" width="200" height="18"/><rect class="bx" x="210" y="72" width="100" height="18" style="stroke-dasharray:3 3"/>
   <text x="10" y="110" class="sm">short requests sit idle (dashed) until the longest finishes</text>
