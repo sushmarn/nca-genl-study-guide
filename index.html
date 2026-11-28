@@ -1172,7 +1172,9 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
   <text x="560" y="40" class="sm">cheaper, faster ↑</text><text x="600" y="215" class="sm">more data,</text><text x="600" y="230" class="sm">compute, control ↓</text>
 </svg>
 </div>
-<h4>D.2.1 Prompt learning (ladder rung 2): prompt tuning and p-tuning</h4>
+<h4>D.2.1 Rung 1 · Prompt engineering</h4>
+<p>Write better instructions; no training at all. Covered in <b>D.1</b> (zero/few-shot, chain of thought, ReAct …).</p>
+<h4>D.2.2 Rung 2 · Prompt learning: prompt tuning and p-tuning</h4>
 <p><b>Idea:</b> instead of you writing the perfect prompt in words, <b>training finds the best "prompt" directly as numbers</b>.</p>
 <ol class="pts">
 <li><b>Prompt tuning:</b> put ~20 extra vectors (<b>virtual tokens</b>, also called a <b>soft prompt</b>) in front of every input. Training (backprop) updates <b>only these vectors</b>; every LLM weight stays <b>frozen</b>. They are not real words, just numbers that steer the model toward the task.</li>
@@ -1180,8 +1182,8 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <li><b>Benefit:</b> very cheap (only a few thousand numbers are trained), and one frozen base model serves many tasks: swap in each task's tiny soft prompt.</li>
 </ol>
 <div class="key">Soft prompt: learned vectors steer a frozen model.</div>
-<h4>D.2.2 PEFT methods: LoRA, QLoRA, adapters</h4>
-<p><b>PEFT = Parameter-Efficient Fine-Tuning</b> (ladder rung 3): freeze the base model and train only a small number of extra parameters. Three types:</p>
+<h4>D.2.3 Rung 3 · PEFT: LoRA, QLoRA, adapters</h4>
+<p><b>PEFT = Parameter-Efficient Fine-Tuning</b>: freeze the base model and train only a small number of extra parameters. Three types:</p>
 <p><b>1 · LoRA (Low-Rank Adaptation)</b>: the most common</p>
 <div class="fig">
 <div class="figtitle">LoRA: frozen W plus a small learned change B·A<span>Only the green B and A are trained · new output h = W·x + (B·A)·x</span></div>
@@ -1215,7 +1217,23 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <li>They stay as extra layers at inference, so they <b>add some latency</b>. LoRA does not, because it merges into W.</li>
 </ol>
 <div class="trap"><b class="t">TRAP</b>A "LoRA adapter" is just LoRA's small B·A file, not the older <b>adapter</b> method. LoRA: no added latency. Adapters: some added latency.</div>
-<h4>D.2.3 Transfer learning · reported by HL (2 questions)</h4>
+<h4>D.2.4 Rung 4 · Supervised fine-tuning (SFT) / instruction tuning</h4>
+<ol class="pts">
+<li>Train on <b>labelled prompt → ideal response pairs</b> (thousands of examples, written or checked by humans).</li>
+<li>Teaches the model to <b>follow instructions</b> and answer in the right format: this is what turns a base model into a chat model (see C.5).</li>
+<li>Can update <b>all weights</b> (full SFT) or be done <b>with PEFT</b> (e.g. LoRA) to save memory.</li>
+</ol>
+<h4>D.2.5 Rung 5 · Alignment: RLHF, DPO, SteerLM</h4>
+<p>Train on <b>human preferences</b> (which answer is better) so the model is helpful and safe. Covered in <b>D.3</b>. <b>SteerLM</b> is NVIDIA's method: it lets you steer attributes like helpfulness or humour at inference time.</p>
+<h4>D.2.6 Rung 6 · Full fine-tuning / continued pretraining / train from scratch</h4>
+<ol class="pts">
+<li><b>Full fine-tuning:</b> update <b>every</b> weight on your task data. Most control, most GPU memory.</li>
+<li><b>Continued pretraining:</b> keep pretraining on lots of <b>unlabelled domain text</b> (e.g. medical papers) so the model learns that domain's language.</li>
+<li><b>Train from scratch:</b> build your own foundation model. Needs huge data and compute.</li>
+<li>Biggest risk here: <b>catastrophic forgetting</b> (see D.2.7).</li>
+</ol>
+<h4>D.2.7 Across all rungs: transfer learning and fine-tuning risks</h4>
+<p><b>Transfer learning</b> · reported by HL (2 questions). It is not one rung: it is the <b>idea behind rungs 2–6</b>.</p>
 <ol class="pts">
 <li><b>Transfer learning</b> = reuse a model trained on one task/data as the starting point for another.</li>
 <li>Pretrain → fine-tune is transfer learning. So are <b>feature extraction</b> (freeze the base, train a new head) and PEFT.</li>
@@ -1223,7 +1241,7 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <li>Risk: <b>negative transfer</b> when source and target domains are too different; catastrophic forgetting if fine-tuned too hard.</li>
 </ol>
 <div class="key">Transfer learning reuses knowledge; needs less data.</div>
-<h4>D.2.4 Fine-tuning risks</h4>
+<p><b>Fine-tuning risks</b> (rungs 3–6):</p>
 <ol class="pts">
 <li><b>Catastrophic forgetting:</b> full fine-tuning on narrow data can erase general skills. PEFT and mixing in general data reduce it.</li>
 <li><b>Overfitting</b> on small datasets: watch validation loss, use early stopping.</li>
@@ -1893,7 +1911,7 @@ exp_manager:        # logging &amp; checkpoints
 <tr><td><b>RAPIDS in practice</b>: cuDF, cuML, cuGraph, XGBoost on GPU, NGC (G.7.1)</td><td class="c">3</td><td><div class="bar"><span style="width:33%"></span></div></td><td>RS, IL, WT</td></tr>
 <tr><td><b>t-SNE</b> for dimensionality reduction (G.5)</td><td class="c">2</td><td><div class="bar"><span style="width:22%"></span></div></td><td>HL, RD</td></tr>
 <tr><td><b>Vanishing / exploding gradients</b> (A.4.6)</td><td class="c">1</td><td><div class="bar"><span style="width:11%"></span></div></td><td>HL</td></tr>
-<tr><td><b>Transfer learning</b> (2 Qs) &amp; <b>tuning LLMs</b> (2 Qs) (D.2.3)</td><td class="c">2</td><td><div class="bar"><span style="width:22%"></span></div></td><td>HL, RS</td></tr>
+<tr><td><b>Transfer learning</b> (2 Qs) &amp; <b>tuning LLMs</b> (2 Qs) (D.2.7)</td><td class="c">2</td><td><div class="bar"><span style="width:22%"></span></div></td><td>HL, RS</td></tr>
 <tr><td><b>Explainability</b> in trustworthy AI (H.5)</td><td class="c">2</td><td><div class="bar"><span style="width:22%"></span></div></td><td>HL, DV</td></tr>
 <tr><td><b>LLMOps</b>: monitoring and scaling in production (F.5)</td><td class="c">1</td><td><div class="bar"><span style="width:11%"></span></div></td><td>NF</td></tr>
 <tr><td><b>NeMo config scenarios</b>: "what's wrong / what to change" (E.6)</td><td class="c">1</td><td><div class="bar"><span style="width:11%"></span></div></td><td>NF</td></tr>
