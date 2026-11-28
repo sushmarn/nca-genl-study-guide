@@ -1098,8 +1098,9 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
   <text x="40" y="196" text-anchor="middle" class="sm">Paris</text><text x="90" y="196" text-anchor="middle" class="sm">Lyon</text><text x="140" y="196" text-anchor="middle" class="sm">Nice</text><text x="190" y="196" text-anchor="middle" class="sm">London</text><text x="285" y="196" text-anchor="middle" class="sm">Paris</text><text x="335" y="196" text-anchor="middle" class="sm">Lyon</text><text x="385" y="196" text-anchor="middle" class="sm">Nice</text><text x="435" y="196" text-anchor="middle" class="sm">London</text><text x="530" y="196" text-anchor="middle" class="sm">Paris</text><text x="580" y="196" text-anchor="middle" class="sm">Lyon</text><text x="630" y="196" text-anchor="middle" class="sm">Nice</text><text x="680" y="196" text-anchor="middle" class="sm">London</text><text x="20" y="222" class="sm">"Paris" dominates → predictable</text><text x="265" y="222" class="sm">balanced</text><text x="510" y="222" class="sm">all words similar → creative / random</text>
 </svg>
 </div>
+<p><b>Decoding settings</b>: knobs you set at inference (e.g. in the API call) that control how the next token is picked. They don't change the model's weights.</p>
 <div class="tbl"><table>
-<tr><th>Setting</th><th>Effect</th><th>Use when</th></tr>
+<tr><th>Decoding setting</th><th>Effect</th><th>Use when</th></tr>
 <tr><td><b>Greedy</b></td><td>Always pick the top token. Deterministic, can loop/repeat.</td><td>Short factual answers</td></tr>
 <tr><td><b>Beam search</b></td><td>Keeps the <b>k best partial sequences</b>, returns the highest-scoring full one</td><td>Translation, summarization</td></tr>
 <tr><td><b>Temperature</b></td><td>Divides logits by T. <b>Low (&lt;1) = focused</b>, <b>high (&gt;1) = diverse</b>. T → 0 ≈ greedy.</td><td>Low for code/facts, higher for brainstorming</td></tr>
