@@ -1144,7 +1144,7 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <li><b>Output format</b>: JSON schema, length, tone.</li>
 <li><b>System prompt / role</b>: sets persistent behaviour ("You are a support agent for…").</li>
 </ol>
-<h4>D.1.2 Techniques</h4>
+<h4>D.1.2 Prompting techniques</h4>
 <div class="tbl"><table>
 <tr><th>Technique</th><th>What it is</th></tr>
 <tr><td><b>Zero-shot</b></td><td>Instruction only, no examples</td></tr>
@@ -1160,25 +1160,28 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <div class="trap"><b class="t">TRAP</b><b>Prompt injection</b> = malicious instructions hidden in user input or in retrieved documents ("ignore previous instructions…"). <b>Jailbreak</b> = tricking the model past its safety rules. Both are security issues (Part H).</div>
 
 <h3 id="D2"><span class="num">D.2</span>The customization ladder <span class="heat mild" title="transfer learning, tuning">Reported 2/9</span></h3>
-<p>NVIDIA's "Mastering LLM Techniques: Customization" groups methods from cheapest to most expensive. Move down only when the step above can't meet the need.</p>
+<p>NVIDIA's "Mastering LLM Techniques: Customization" (an article on the NVIDIA Technical Blog) groups methods from cheapest to most expensive. Move down only when the step above can't meet the need.</p>
 <div class="fig">
 <svg viewBox="0 0 720 330" role="img" aria-label="Customization ladder">
   <rect class="bxa" x="20" y="10" width="420" height="44" rx="6"/><text x="32" y="30" class="b">1 · Prompt engineering</text><text x="32" y="46" class="sm">zero/few-shot, CoT · no training · minutes</text>
   <rect class="bxa" x="20" y="64" width="470" height="44" rx="6"/><text x="32" y="84" class="b">2 · Prompt learning (prompt tuning, p-tuning)</text><text x="32" y="100" class="sm">learn soft "virtual token" embeddings · model frozen</text>
-  <rect class="bxa" x="20" y="118" width="520" height="44" rx="6"/><text x="32" y="138" class="b">3 · PEFT: LoRA, QLoRA, adapters, IA3</text><text x="32" y="154" class="sm">train a tiny % of weights · single GPU often enough</text>
+  <rect class="bxa" x="20" y="118" width="520" height="44" rx="6"/><text x="32" y="138" class="b">3 · PEFT = Parameter-Efficient Fine-Tuning</text><text x="32" y="154" class="sm">LoRA, QLoRA, adapters, IA3 · train a tiny % of weights</text>
   <rect class="bxa" x="20" y="172" width="570" height="44" rx="6"/><text x="32" y="192" class="b">4 · Supervised fine-tuning (SFT) / instruction tuning</text><text x="32" y="208" class="sm">labelled prompt-response pairs · full or PEFT</text>
   <rect class="bxa" x="20" y="226" width="620" height="44" rx="6"/><text x="32" y="246" class="b">5 · Alignment: RLHF, DPO, SteerLM</text><text x="32" y="262" class="sm">human preference data</text>
   <rect class="bxa" x="20" y="280" width="680" height="44" rx="6"/><text x="32" y="300" class="b">6 · Full fine-tuning / continued pretraining / train from scratch</text><text x="32" y="316" class="sm">all weights · most data, compute, risk of forgetting</text>
   <text x="560" y="40" class="sm">cheaper, faster ↑</text><text x="600" y="215" class="sm">more data,</text><text x="600" y="230" class="sm">compute, control ↓</text>
 </svg>
 </div>
-<h4>D.2.1 Prompt learning</h4>
+<h4>D.2.1 Prompt learning (prompt tuning, p-tuning)</h4>
+<p><b>Idea:</b> instead of you writing the perfect prompt in words, <b>training finds the best "prompt" directly as numbers</b>.</p>
 <ol class="pts">
-<li><b>Prompt tuning:</b> learns a small set of <b>virtual token embeddings</b> prepended to the input. The LLM stays frozen.</li>
-<li><b>P-tuning:</b> a small <b>prompt encoder</b> (LSTM or MLP) generates those virtual tokens. NVIDIA NeMo supports both.</li>
-<li>Benefit: one frozen base model can serve many tasks, each with its own tiny prompt.</li>
+<li><b>Prompt tuning:</b> put ~20 extra vectors (<b>virtual tokens</b>, also called a <b>soft prompt</b>) in front of every input. Training (backprop) updates <b>only these vectors</b>; every LLM weight stays <b>frozen</b>. They are not real words, just numbers that steer the model toward the task.</li>
+<li><b>P-tuning:</b> the same idea, but a small network (an LSTM or MLP, the <b>prompt encoder</b>) produces those vectors, which trains more stably. NVIDIA NeMo supports both.</li>
+<li><b>Benefit:</b> very cheap (only a few thousand numbers are trained), and one frozen base model serves many tasks: swap in each task's tiny soft prompt.</li>
 </ol>
-<h4>D.2.2 LoRA (Low-Rank Adaptation)</h4>
+<div class="key">Soft prompt: learned vectors steer a frozen model.</div>
+<h4>D.2.2 PEFT and LoRA (Low-Rank Adaptation)</h4>
+<p><b>PEFT = Parameter-Efficient Fine-Tuning:</b> freeze the base model and train only a small number of extra parameters. LoRA is the most common PEFT method.</p>
 <div class="fig">
 <svg viewBox="0 0 620 210" role="img" aria-label="LoRA diagram">
   <rect class="bx" x="40" y="40" width="160" height="130" rx="6"/><text x="70" y="100" class="b">W (frozen)</text><text x="70" y="120" class="sm">d × d, e.g. 4096²</text>
