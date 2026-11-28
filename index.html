@@ -935,6 +935,15 @@ nav#rail .tocheat.hot{color:var(--bad)} nav#rail .tocheat.warm{color:var(--trap-
 <div class="cap">Green = forward (guessing). Orange = learning. Orange boxes are the only things training changes.<br><b>This shows one step. h₁ (layer 1's output) is layer 2's x.</b></div>
 </div>
 <div class="key">Each layer's output becomes the next layer's x.</div>
+<p><b>Three kinds of numbers</b> in any neural network (house example in A.4.3 and transformers alike):</p>
+<table>
+<tr><th></th><th>Parameters</th><th>Hyperparameters</th><th>Activations</th></tr>
+<tr><td><b>What</b></td><td>Numbers the model <b>learns</b></td><td>Settings <b>you choose</b> before training</td><td>Numbers <b>computed</b> on each pass</td></tr>
+<tr><td><b>Examples</b></td><td>Weights and biases: w₁, b₁ (house); embedding table, W<sub>Q</sub>, W<sub>K</sub>, W<sub>V</sub>, W₁, W₂, W<sub>out</sub>, LayerNorm γ, β</td><td>Learning rate, batch size, epochs, number of layers, number of heads</td><td>y₁ = 11 (house); x, Q, K, V, a₁, h₁, logits</td></tr>
+<tr><td><b>Training</b></td><td><b>Change</b> every step (backprop + optimizer)</td><td><b>Fixed</b>; never learned (a learning-rate schedule is still set by you)</td><td>Recomputed every pass, then thrown away</td></tr>
+<tr><td><b>Inference</b></td><td><b>Frozen</b></td><td>Not used, except design choices like number of layers</td><td>Recomputed every pass, then thrown away</td></tr>
+</table>
+<div class="key">Parameters learned; hyperparameters chosen; activations computed.</div>
 
 <h3 id="C1"><span class="num">C.1</span>Self-attention: Q, K, V <span class="heat hot" title="attention">Reported 7/9</span></h3>
 <p>From the paper <b>"Attention Is All You Need"</b> (Vaswani et al., Google, 2017). Every token looks at every other token and decides how much each one matters to it.</p>
