@@ -95,4 +95,8 @@ NVIDIA, CUDA, NeMo, TensorRT, Triton and other product names are trademarks of N
 
 ## 6. License
 
-[MIT](LICENSE)
+© 2026 Sushma. Licensed under [CC BY-NC-SA 4.0](LICENSE) (Creative Commons Attribution-NonCommercial-ShareAlike 4.0).
+
+- ✅ You may share and adapt it for **free, non-commercial** use, as long as you **credit the author** and link back to this repository.
+- ❌ You may not sell it or use it in paid courses or products.
+- 🔁 If you build on it, share your version under the same license.
